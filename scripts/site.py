@@ -39,8 +39,10 @@ Needs Python 3.9 or later and PyYAML (python3 -m pip install pyyaml).
 from __future__ import annotations
 
 import html
+import html.parser
 import json
 import os
+import posixpath
 import re
 import sys
 import urllib.parse
@@ -710,10 +712,14 @@ def check_repo(site: dict) -> list[str]:
             (r"(?i)<style\b", "a <style> element"),
             (r"(?i)<iframe\b", "an embedded page (<iframe>)"),
             (r"(?i)<[a-z][^>]*\sstyle\s*=", "a style= attribute"),
-            (r"(?i)<[a-z][^>]*\son[a-z]+\s*=", "an on...= event attribute"),
+            (r"(?i)<[a-z][^>]*[\s/\"']on[a-z]+\s*=", "an on...= event attribute"),
         ):
             if re.search(pattern, body):
                 p.append(f"{rel} contains {what}; pages are plain Markdown and the theme's shortcodes")
+        # A browser decodes entities and drops spaces and control characters in
+        # an address's scheme, so the address check reads the page that way.
+        if re.search(r"(?i)(?:java|vb)script:", re.sub(r"[\x00-\x20]", "", html.unescape(body))):
+            p.append(f"{rel} contains a javascript: or vbscript: address; pages are plain Markdown and the theme's shortcodes")
         parts = f.relative_to(CONTENT).parts
         if mixed and len(parts) > 1 and parts[0] in guarded:
             for key in ("tags", "categories"):
@@ -725,6 +731,7 @@ def check_repo(site: dict) -> list[str]:
 
     p.extend(check_card_files(site))
     p.extend(check_shortcodes())
+    p.extend(check_xml_files(ROOT, ["content", "static", "assets"]))
 
     cms = site.get("cms")
     admin = ROOT / "static" / "admin"
@@ -1089,6 +1096,298 @@ LEAK_TEXT = {
 }
 
 
+# The scripts a built page may load: the theme's and the template's own,
+# exactly as Hugo emits them, with Hugo's fingerprint where it adds one.
+# The content editor's pages under /admin/ load its files as well.
+SCRIPT_FILES = (
+    re.compile(r"/js/main-head\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(r"/js/main\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(r"/js/flexsearch\.bundle\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(r"/js/handbook\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(r"/en\.search\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(r"/en\.search-dialog\.min\.[0-9a-f]{32,64}\.js"),
+    # This site's own script, assets/js/backbar.js.
+    re.compile(r"/js/backbar\.min\.[0-9a-f]{32,64}\.js"),
+)
+ADMIN_SCRIPT_FILES = ("/admin/decap-cms.js", "/admin/hextra-shortcodes.js", "/admin/preview-template.js", "/admin/preview.js")
+# Attributes that hold an address, and the addresses that run script.
+URL_ATTRS = {
+    "href", "src", "action", "formaction", "xlink:href", "data", "poster", "background",
+    "ping", "cite", "lowsrc", "dynsrc", "manifest", "codebase", "longdesc", "usemap", "icon",
+    "to", "from", "values", "by",
+}
+SCRIPT_URL_RE = re.compile(r"^(?:javascript:|vbscript:|data:text/html|data:image/svg\+xml|data:application/xhtml)", re.I)
+# The built files the checks read: every text file a browser may open.
+SCANNED_SUFFIXES = {".html", ".htm", ".xhtml", ".xml", ".svg", ".json"}
+
+
+class _ScriptFinder(html.parser.HTMLParser):
+    """Collects every script, event attribute and script address in a file.
+
+    Nothing is treated as inert: a <template>, <noscript> or comment does
+    not hide what follows from the check."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.found: list[str] = []
+        self.in_script = False
+        self.script_text = ""
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        names = {n.lower(): (v or "") for n, v in attrs}
+        for name, value in attrs:
+            name = name.lower()
+            value = value or ""
+            if name.startswith("on"):
+                self.found.append(f"an {name}= attribute on <{tag}>")
+            elif name == "srcdoc":
+                self.found.append(f"an embedded page (srcdoc=) on <{tag}>")
+            elif name in URL_ATTRS and value:
+                # Browsers ignore control characters and spaces in a scheme.
+                v = re.sub(r"[\x00-\x20]", "", value)
+                if SCRIPT_URL_RE.match(v) or (name in ("values",) and re.search(r"(?i)javascript:|vbscript:", v)):
+                    self.found.append(f"a script address in {name}= on <{tag}>: {value[:60]!r}")
+        if tag in ("set", "animate", "animatemotion", "animatetransform") and names.get("attributename", "").lower() in ("href", "xlink:href"):
+            self.found.append(f"an animated link address on <{tag}>")
+        if tag == "script":
+            src = names.get("src")
+            if src:
+                self.found.append(f"script:{src}")
+            else:
+                self.in_script, self.script_text = True, ""
+
+    def handle_startendtag(self, tag: str, attrs: list) -> None:
+        self.handle_starttag(tag, attrs)
+        if tag == "script" and self.in_script:
+            self.handle_endtag(tag)
+
+    def handle_data(self, data: str) -> None:
+        if self.in_script:
+            self.script_text += data
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script" and self.in_script:
+            self.in_script = False
+            if not re.fullmatch(r"\s*", self.script_text):
+                self.found.append(f"an inline <script>: {self.script_text.strip()[:60]!r}")
+            else:
+                self.found.append("an inline <script>")
+
+
+def _script_allowed(src: str, admin: bool) -> bool:
+    """Whether src is exactly one of the theme's script files, on this site."""
+    if re.search(r"[\x00-\x20\\]", src):
+        return False
+    parts = urllib.parse.urlsplit(src)
+    if parts.scheme or parts.netloc or parts.query or parts.fragment:
+        return False
+    path = urllib.parse.unquote(parts.path)
+    if ".." in path.split("/") or posixpath.normpath(path) != path:
+        return False
+    if any(r.fullmatch(path) for r in SCRIPT_FILES):
+        return True
+    return admin and path in ADMIN_SCRIPT_FILES
+
+
+def _scan_markup(text: str, rel: str, admin: bool) -> list[str]:
+    finder = _ScriptFinder()
+    finder.feed(text)
+    finder.close()
+    p = []
+    for x in finder.found:
+        if x.startswith("script:"):
+            if not _script_allowed(x[len("script:"):], admin):
+                p.append(f"{rel} loads a script that is not one of the theme's: {x[len('script:'):]}")
+        else:
+            p.append(f"{rel} contains {x}")
+    return p
+
+
+SCRIPT_TAG_RE = re.compile(r"(?is)<script\b((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>")
+ATTR_RE = re.compile(r"""(?is)([^\s"'>/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?""")
+
+
+def _text_pass(text: str, rel: str, admin: bool) -> list[str]:
+    """The same checks on the file as plain text, so that no difference
+    between this parser and a browser's (CDATA, foreign content, a repeated
+    attribute) can hide a script."""
+    p = []
+    for m in SCRIPT_TAG_RE.finditer(text):
+        attrs = [(n.lower(), (v or "").strip("\"'")) for n, v in ATTR_RE.findall(m.group(1))]
+        names = [n for n, _ in attrs]
+        srcs = [v for n, v in attrs if n == "src"]
+        if len(names) != len(set(names)):
+            p.append(f"{rel} contains a <script> with a repeated attribute")
+        elif len(srcs) != 1:
+            p.append(f"{rel} contains an inline <script>")
+        elif not _script_allowed(html.unescape(srcs[0]), admin):
+            p.append(f"{rel} loads a script that is not one of the theme's: {srcs[0]}")
+    # Every tag, as plain text from < to the next > (read both with and
+    # without regard to quotes); a browser reads an event attribute or an
+    # address only inside one.
+    tags = [m.group(0) for m in re.finditer(r"(?is)<[a-z!/][^<>]*>?", text)]
+    tags += [m.group(0) for m in re.finditer(r"""(?is)<[a-z!/](?:[^<>"']|"[^"]*"|'[^']*')*>?""", text)]
+    for tag in dict.fromkeys(tags):
+        flat = re.sub(r"[\x00-\x20]", "", html.unescape(tag))
+        for pattern, what in (
+            (r"(?i)[\s/\"']on[a-z]+\s*=", "an on...= event attribute"),
+            (r"(?i)^<base\b", "a <base> element"),
+            (r"(?i)^<!\[CDATA\[", "a CDATA section"),
+            (r"(?i)[\s/\"']srcdoc\s*=", "an embedded page (srcdoc=)"),
+        ):
+            if re.search(pattern, tag):
+                p.append(f"{rel} contains {what}")
+        if re.search(r"(?i)(?:java|vb)script:", flat):
+            p.append(f"{rel} contains a javascript: or vbscript: address")
+    for m in re.finditer(r"(?is)<(svg|math)\b.*?(?:</\1\s*>|$)", text):
+        if re.search(r"(?i)<style\b", m.group(0)):
+            p.append(f"{rel} contains a <style> inside <{m.group(1).lower()}>")
+            break
+    return list(dict.fromkeys(p))
+
+
+def _json_strings(value) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [s for v in value for s in _json_strings(v)]
+    if isinstance(value, dict):
+        return [s for k, v in value.items() for s in _json_strings(k) + _json_strings(v)]
+    return []
+
+
+def check_scripts(build: Path) -> list[str]:
+    """Every script in the built site is one of the theme's own files.
+
+    Raw HTML is off, so page content cannot add a script, an event attribute
+    or a javascript: address. This proves it on the built site, whatever the
+    shortcodes and Hugo do with what an editor writes (CRM-013). It reads
+    every HTML, XML, SVG and JSON file: an XML file's escaped HTML (a feed's
+    descriptions) and a JSON file's strings (the search index) are read as
+    HTML too."""
+    p: list[str] = []
+    for f in sorted(build.rglob("*")):
+        if not f.is_file() or f.suffix.lower() not in SCANNED_SUFFIXES:
+            continue
+        rel = f.relative_to(build).as_posix()
+        admin = rel.startswith("admin/")
+        raw = f.read_text(encoding="utf-8", errors="replace")
+        texts = [raw]
+        if f.suffix.lower() == ".xml":
+            texts.append(html.unescape(raw))
+        elif f.suffix.lower() == ".json":
+            try:
+                texts = _json_strings(json.loads(raw)) or [raw]
+            except ValueError:
+                texts = [raw]
+        found: list[str] = []
+        for t in texts:
+            for x in _scan_markup(t, rel, admin) + _text_pass(t, rel, admin):
+                if x not in found:
+                    found.append(x)
+        p.extend(found)
+    return p
+
+
+# --------------------------------------------------------------------------
+# SVG and other XML files
+#
+# A browser opens an SVG, XML or XHTML file as a document in the site's own
+# origin, and runs script in it, whatever raw HTML is set to in Hugo. Editors
+# can put such a file in static/ or beside a page, and Hugo publishes it as
+# it stands. Each one is therefore read with a namespace-aware XML parser,
+# both in the repository (validate) and in the built site (leaks), and
+# refused if it could run script or load another document.
+
+XML_SUFFIXES = {".svg", ".xml", ".xhtml", ".xht", ".svgz"}
+# Elements that run script or show another document, by local name, in any
+# namespace or prefix.
+XML_BANNED_ELEMENTS = {
+    "script", "foreignobject", "iframe", "embed", "object", "frame", "frameset",
+    "handler", "listener", "applet", "base", "meta",
+}
+XML_ANIMATIONS = {"animate", "set", "animatemotion", "animatetransform", "animatecolor"}
+XML_SCRIPT_URL_RE = re.compile(r"^(?:javascript|vbscript|data):", re.I)
+
+
+def _xml_local(name: str) -> str:
+    """The local part of a name that expat gives as 'namespace local'."""
+    return name.rsplit(" ", 1)[-1].rsplit(":", 1)[-1].lower()
+
+
+def check_xml_text(data: bytes, rel: str) -> list[str]:
+    """Why an SVG or XML file could run script or load another document."""
+    import xml.parsers.expat
+
+    p: list[str] = []
+    if rel.lower().endswith(".svgz"):
+        return [f"{rel} is a compressed SVG, which the checks cannot read. Save it as a plain .svg."]
+
+    def refuse(what: str) -> None:
+        if what not in p:
+            p.append(what)
+
+    parser = xml.parsers.expat.ParserCreate(namespace_separator=" ")
+    # Never fetch or expand anything from outside the file.
+    parser.SetParamEntityParsing(xml.parsers.expat.XML_PARAM_ENTITY_PARSING_NEVER)
+
+    def doctype(*_a) -> None:
+        refuse(f"{rel} declares a DOCTYPE, which can define entities. Remove it.")
+
+    def entity(*_a) -> None:
+        refuse(f"{rel} declares an ENTITY. Remove it.")
+
+    def pi(target: str, _data: str) -> None:
+        if target.lower() != "xml":
+            refuse(f"{rel} carries a processing instruction (<?{target} ?>), which can load a style sheet that runs script. Remove it.")
+
+    def start(name: str, attrs: dict) -> None:
+        local = _xml_local(name)
+        if local in XML_BANNED_ELEMENTS:
+            refuse(f"{rel} contains a <{local}> element, which can run script or show another document. Remove it.")
+        values = {_xml_local(k): v for k, v in attrs.items()}
+        for k, v in attrs.items():
+            lk = _xml_local(k)
+            if lk.startswith("on"):
+                refuse(f"{rel} carries an event attribute ({lk}=). Remove it.")
+            flat = re.sub(r"[\x00-\x20]", "", v)
+            if local == "image" and lk == "href" and re.match(r"(?i)^data:image/(?:png|jpe?g|gif|webp)[;,]", flat):
+                continue
+            if XML_SCRIPT_URL_RE.match(flat) and (lk in ("href", "src", "action", "formaction", "to", "from", "values", "by") or local in XML_ANIMATIONS):
+                refuse(f"{rel} carries a {flat.split(':', 1)[0].lower()}: address in {lk}=. Remove it.")
+            elif re.search(r"(?i)(?:java|vb)script:", flat):
+                refuse(f"{rel} carries a javascript: address in {lk}=. Remove it.")
+        if local in XML_ANIMATIONS and values.get("attributename", "").rsplit(":", 1)[-1].lower() == "href":
+            refuse(f"{rel} animates a link's address (<{local} attributeName=href>). Remove it.")
+        if local == "use":
+            href = values.get("href", "").strip()
+            if href and not href.startswith("#"):
+                refuse(f"{rel} has a <use> that loads another file ({href[:40]}). Point it at an element in the same file (#id).")
+
+    parser.StartDoctypeDeclHandler = doctype
+    parser.EntityDeclHandler = entity
+    parser.UnparsedEntityDeclHandler = entity
+    parser.ProcessingInstructionHandler = pi
+    parser.StartElementHandler = start
+    try:
+        parser.Parse(data, True)
+    except xml.parsers.expat.ExpatError as e:
+        refuse(f"{rel} is not well-formed XML ({e}), so the checks cannot read it. Save it again from the drawing program.")
+    return p
+
+
+def check_xml_files(root: Path, dirs: list[str] | None = None) -> list[str]:
+    """Every SVG and XML file under root (or under root's dirs)."""
+    p: list[str] = []
+    bases = [root / d for d in dirs] if dirs else [root]
+    for base in bases:
+        for f in sorted(base.rglob("*")) if base.is_dir() else []:
+            if f.is_file() and f.suffix.lower() in XML_SUFFIXES:
+                rel = f.relative_to(root).as_posix()
+                p.extend(check_xml_text(f.read_bytes(), rel))
+    return p
+
+
 def cmd_leaks(build: Path) -> int:
     site = load_site()
     if check_site(site):
@@ -1096,6 +1395,19 @@ def cmd_leaks(build: Path) -> int:
         return 1
     if not build.is_dir() or not (build / "index.html").is_file():
         print(f"site.leaks: {build} does not look like a built site (no index.html)", file=sys.stderr)
+        return 1
+    xml_problems = check_xml_files(build)
+    if xml_problems:
+        print("The built site has SVG or XML files that could run script:", file=sys.stderr)
+        for x in xml_problems:
+            print(f"  - {x}", file=sys.stderr)
+        return 1
+    scripts = check_scripts(build)
+    if scripts:
+        print("The built site carries script that is not the theme's own:", file=sys.stderr)
+        for x in scripts:
+            print(f"  - {x}", file=sys.stderr)
+        print("Pages are plain Markdown and the theme's shortcodes, and raw HTML is off. Remove the script from the page or layout that shows it.", file=sys.stderr)
         return 1
     # On a protected site with emergency sections, User-only pages are read
     # too, for images taken from static/images/.

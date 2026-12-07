@@ -6,17 +6,15 @@ description: "Backbar's components, and where each one's reference will be publi
 Each component's reference will be published here when its repository
 becomes public.
 
-<table class="bb-catalogue">
-  <thead><tr><th scope="col">Component</th><th scope="col">What it is</th><th scope="col">Reference</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Machine</th><td>The server scaffold: hardening, Docker, the Caddy proxy, backups and audits</td><td class="bb-unavailable">Not yet available</td></tr>
-    <tr><th scope="row">Vapour</th><td>The server template: one repository for each server</td><td class="bb-unavailable">Not yet available</td></tr>
-    <tr><th scope="row">Interlock</th><td>The sign-in gateway</td><td class="bb-unavailable">Not yet available</td></tr>
-    <tr><th scope="row">Circuit</th><td>The app kit, the Go library each app is built on</td><td class="bb-unavailable">Not yet available</td></tr>
-    <tr><th scope="row">Gas</th><td>The app template</td><td class="bb-unavailable">Not yet available</td></tr>
-    <tr><th scope="row">Block</th><td>The website template</td><td class="bb-unavailable">Not yet available</td></tr>
-    <tr><th scope="row">Label</th><td>The brand packs</td><td class="bb-unavailable">Not yet available</td></tr>
-    <tr><th scope="row">Induction</th><td>The command-line tool for agents and people, which is planned</td><td class="bb-unavailable">Not yet available</td></tr>
-    <tr><th scope="row">Monitor</th><td>The server's operational and security evidence</td><td><a href="{{< monitor-url "method/" >}}">How Monitor measures</a></td></tr>
-  </tbody>
-</table>
+| Component | What it is | Reference |
+|---|---|---|
+| Machine | The server scaffold: hardening, Docker, the Caddy proxy, backups and audits | Not yet available |
+| Vapour | The server template: one repository for each server | Not yet available |
+| Interlock | The sign-in gateway | Not yet available |
+| Circuit | The app kit, the Go library each app is built on | Not yet available |
+| Gas | The app template | Not yet available |
+| Block | The website template | Not yet available |
+| Label | The brand packs | Not yet available |
+| Induction | The command-line tool for agents and people, which is planned | Not yet available |
+| Monitor | The server\'s operational and security evidence | [How Monitor measures]({{< monitor-url "method/" >}}) |
+{.bb-catalogue}
