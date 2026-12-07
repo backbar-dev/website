@@ -1,0 +1,24 @@
+{{- /* Backbar: the live strip. The HTML below is complete without JavaScript
+  and claims nothing: every cell reads "Not yet measured" until the script
+  has read Monitor's API, and the status line says so. The script
+  (assets/js/backbar.js) fills the cells from /api/monitor/v1/summary and
+  /api/monitor/v1/assurance on Monitor's own address, and marks each one missing, stale or
+  unavailable as the API says. Usage: {{< live-strip >}} */ -}}
+{{- $origin := strings.TrimRight "/" (site.Params.backbar.monitorOrigin | default "") -}}
+{{- $monitor := print $origin "/monitor/" -}}
+<section class="bb-strip" data-monitor-origin="{{ $origin }}" aria-labelledby="bb-strip-title">
+  <h2 id="bb-strip-title">The server this site runs on</h2>
+  <p class="bb-strip-status" data-strip-status role="status">Your browser has not loaded the live figures. <a href="{{ $monitor }}">Monitor</a> shows the same figures on its own pages.</p>
+  <dl class="bb-cells">
+    <div class="bb-cell is-missing" data-cell="memory"><dt>Memory available</dt><dd data-value>Not yet measured</dd></div>
+    <div class="bb-cell is-missing" data-cell="cpu"><dt>CPU busy, all cores</dt><dd data-value>Not yet measured</dd></div>
+    <div class="bb-cell is-missing" data-cell="load"><dt>Load per core</dt><dd data-value>Not yet measured</dd></div>
+    <div class="bb-cell is-missing" data-cell="containers"><dt>Containers running</dt><dd data-value>Not yet measured</dd></div>
+    <div class="bb-cell is-missing" data-cell="requests"><dt>Requests per second</dt><dd data-value>Not yet measured</dd></div>
+    <div class="bb-cell is-missing" data-cell="latency"><dt>Response time, 95th percentile</dt><dd data-value>Not yet measured</dd></div>
+  </dl>
+  <h3 class="bb-strip-sub">Checks run against the server</h3>
+  <p class="bb-assurance-empty" data-assurance-empty>Each check's latest run is listed here with its date and its results, once your browser has loaded them from Monitor.</p>
+  <ul class="bb-suites" data-assurance hidden></ul>
+  <p class="bb-strip-links"><a href="{{ $monitor }}">Monitor's overview</a> · <a href="{{ $monitor }}resources/">The last hour, day and week</a> · <a href="{{ $monitor }}assurance/">Every check, with its provenance</a></p>
+</section>

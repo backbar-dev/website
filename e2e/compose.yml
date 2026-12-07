@@ -1,0 +1,66 @@
+# The local end-to-end test: the collector, Monitor and the Block site behind
+# Caddy at https://backbar.example.invalid:18443 and
+# https://monitor.example.invalid:18443 (both resolved to this computer). e2e/run.sh builds the
+# pieces and starts this; nothing here is deployed anywhere.
+name: backbar-e2e
+
+services:
+  # The collector, run every 30 seconds as the systemd timer would run it.
+  # It reads Docker Desktop's own VM: /proc, the cgroup tree and Docker's
+  # container metadata, read-only, never the Docker socket. The scaffold's
+  # evidence files come from e2e/evidence (fixtures, or a real make
+  # cis-scan report when EVIDENCE_DIR points at one).
+  collector:
+    image: ubuntu:24.04@sha256:${UBUNTU_DIGEST}
+    command: ["/bin/sh", "-c", "while true; do /usr/local/bin/monitor-collector -config /etc/backbar-monitor/collector.json; sleep 30; done"]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [DAC_READ_SEARCH]
+    security_opt: [no-new-privileges:true]
+    network_mode: none
+    mem_limit: 64m
+    pids_limit: 16
+    tmpfs: [/tmp]
+    volumes:
+      - ${COLLECTOR_BIN}:/usr/local/bin/monitor-collector:ro
+      - ./collector.json:/etc/backbar-monitor/collector.json:ro
+      - ${EVIDENCE_DIR}:/evidence:ro
+      - /sys/fs/cgroup:/host/cgroup:ro
+      - /var/lib/docker/containers:/host/docker/containers:ro
+      - evidence:/out/public
+      - collector_state:/out/state
+
+  monitor:
+    image: backbar-monitor:e2e
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    mem_limit: 128m
+    pids_limit: 128
+    environment:
+      PUBLIC_URL: https://monitor.example.invalid:18443
+      SITE_ORIGIN: https://backbar.example.invalid:18443
+      EVIDENCE_DIR: /evidence
+    volumes:
+      - monitor_data:/data
+      - evidence:/evidence:ro
+
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp, /config, /data]
+    ports:
+      - "127.0.0.1:18443:18443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${SITE_DIR}:/srv/site:ro
+    depends_on: [monitor]
+
+volumes:
+  evidence:
+  collector_state:
+  monitor_data:

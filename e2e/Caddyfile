@@ -1,0 +1,29 @@
+# The local end-to-end stack, laid out as a server would be: the Block site
+# on its own address and Monitor on monitor.<domain>, both over HTTPS with
+# Caddy's internal CA. The homepage reads Monitor's API across origins, so
+# the site's CSP names Monitor's origin in connect-src, and Monitor allows
+# the site's origin alone (SITE_ORIGIN).
+{
+	admin off
+	auto_https disable_redirects
+	local_certs
+	skip_install_trust
+}
+
+https://backbar.example.invalid:18443 {
+	tls internal
+	encode gzip
+	root * /srv/site
+	file_server
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https://monitor.example.invalid:18443; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+https://monitor.example.invalid:18443 {
+	tls internal
+	encode gzip
+	reverse_proxy monitor:8080
+}

@@ -1,0 +1,248 @@
+// Backbar: the live strip and the copy buttons.
+//
+// The live strip reads Monitor's public API from Monitor's own address
+// (data-monitor-origin), without credentials, and writes every value with
+// textContent. Monitor allows this site's origin, and no other, to read it.
+// It never shows a figure the API did not give: a value whose status is not
+// "measured" reads "Not yet measured", a snapshot past its freshness limit
+// is labelled out of date, and an API that cannot be reached leaves every
+// cell reading "Unavailable". It polls every 30 seconds while the page is
+// visible, and stops when the page is hidden.
+(function () {
+  'use strict';
+
+  var POLL_MS = 30000;
+  var TIMEOUT_MS = 8000;
+
+  // ---- Formatting ----
+
+  function ok(m) {
+    return m && m.status === 'measured' && typeof m.value === 'number' && isFinite(m.value);
+  }
+
+  function missingText(m) {
+    if (m && m.status === 'not published') return 'Not published';
+    if (m && m.status === 'unavailable') return 'Unavailable';
+    return 'Not yet measured';
+  }
+
+  function mib(v) {
+    return v >= 1024 ? (v / 1024).toFixed(1) + ' GiB' : Math.round(v) + ' MiB';
+  }
+
+  function share(v) {
+    var p = v * 100;
+    return p > 0 && p < 1 ? 'under 1%' : Math.round(p) + '%';
+  }
+
+  function ago(seconds) {
+    if (typeof seconds !== 'number') return '';
+    if (seconds < 60) return 'less than a minute ago';
+    if (seconds < 120) return '1 minute ago';
+    if (seconds < 3600) return Math.floor(seconds / 60) + ' minutes ago';
+    if (seconds < 7200) return '1 hour ago';
+    if (seconds < 172800) return Math.floor(seconds / 3600) + ' hours ago';
+    return Math.floor(seconds / 86400) + ' days ago';
+  }
+
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+
+  function when(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var hh = String(d.getUTCHours()).padStart(2, '0');
+    var mm = String(d.getUTCMinutes()).padStart(2, '0');
+    return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + ', ' + hh + ':' + mm + ' UTC';
+  }
+
+  // ---- The strip ----
+
+  function cell(strip, name) {
+    return strip.querySelector('[data-cell="' + name + '"]');
+  }
+
+  function setCell(strip, name, text, missing) {
+    var c = cell(strip, name);
+    if (!c) return;
+    c.querySelector('[data-value]').textContent = text;
+    c.classList.toggle('is-missing', !!missing);
+  }
+
+  function setMetric(strip, name, m, format, of) {
+    if (ok(m)) {
+      setCell(strip, name, format(m.value) + (of || ''), false);
+    } else {
+      setCell(strip, name, missingText(m), true);
+    }
+  }
+
+  function setAllCells(strip, text) {
+    strip.querySelectorAll('[data-cell]').forEach(function (c) {
+      c.querySelector('[data-value]').textContent = text;
+      c.classList.add('is-missing');
+    });
+  }
+
+  function setStatus(strip, text, state) {
+    var s = strip.querySelector('[data-strip-status]');
+    s.textContent = text;
+    strip.dataset.state = state;
+  }
+
+  function showSummary(strip, ans) {
+    var snap = ans && ans.snapshot;
+    var fresh = snap && snap.freshness;
+    var d = ans && ans.data;
+    if (!fresh || fresh.state === 'unavailable' || !d) {
+      setAllCells(strip, 'Not yet measured');
+      setStatus(strip, 'Monitor has no evidence to show at the moment, so no figures are shown.', 'unavailable');
+      return;
+    }
+    if (fresh.state === 'stale') {
+      setStatus(strip, 'These figures are out of date. Monitor last received them ' + ago(fresh.age_seconds) +
+        ', at ' + when(fresh.generated_at) + '.', 'stale');
+    } else {
+      setStatus(strip, 'Measured ' + ago(fresh.age_seconds) + ', at ' + when(fresh.generated_at) + '.', 'fresh');
+    }
+    var of = ok(d.memory_total_mib) ? ' of ' + mib(d.memory_total_mib.value) : '';
+    setMetric(strip, 'memory', d.memory_available_mib, mib, of);
+    setMetric(strip, 'cpu', d.cpu_busy_share, share);
+    setMetric(strip, 'load', d.load_1m_per_core, function (v) { return v.toFixed(2); });
+    setMetric(strip, 'containers', d.containers_running, function (v) { return String(Math.round(v)); });
+    setMetric(strip, 'requests', d.request_rate, function (v) { return v.toFixed(1); });
+    setMetric(strip, 'latency', d.latency_p95_ms, function (v) { return Math.round(v) + ' ms'; });
+  }
+
+  var STATES = { 'current': 'Current', 'stale': 'Out of date', 'not yet checked': 'Not yet checked' };
+  var COUNTS = [['pass', 'Pass'], ['fail', 'Fail'], ['error', 'Error'], ['not_checked', 'Not checked'],
+    ['not_applicable', 'Not applicable'], ['accepted_exception', 'Accepted exception']];
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // One card per check, each with the same six count cells in the same
+  // order; a check with no run shows its cells as missing.
+  function showAssurance(strip, ans) {
+    var list = strip.querySelector('[data-assurance]');
+    var empty = strip.querySelector('[data-assurance-empty]');
+    var suites = ans && ans.data && Array.isArray(ans.data.suites) ? ans.data.suites : null;
+    if (!suites || suites.length === 0) {
+      list.hidden = true;
+      empty.hidden = false;
+      empty.textContent = 'Monitor has no check results to show at the moment.';
+      return;
+    }
+    var pages = strip.dataset.monitorOrigin + '/monitor/';
+    var cards = [];
+    suites.slice(0, 20).forEach(function (s) {
+      var last = s.last_success;
+      var li = el('li', 'bb-suite' + (last ? '' : ' is-missing'));
+      var title = el('p', 'bb-suite-title');
+      if (last && /^[a-z0-9-]+$/.test(s.suite) && /^[A-Za-z0-9-]+$/.test(last.run_id)) {
+        var a = el('a', '', s.title);
+        a.href = pages + 'assurance/' + s.suite + '/' + last.run_id + '/';
+        title.appendChild(a);
+      } else {
+        title.textContent = s.title;
+      }
+      li.appendChild(title);
+      var state = el('p', 'bb-suite-state');
+      state.appendChild(el('span', 'bb-state bb-state--' + String(s.state || '').replace(/[^a-z]/g, ''), STATES[s.state] || 'Not yet checked'));
+      state.appendChild(document.createTextNode(last ? '. Completed ' + ago(s.age_seconds) + '.' : '. No run yet.'));
+      li.appendChild(state);
+      var dl = el('dl', 'bb-suite-counts');
+      COUNTS.forEach(function (c) {
+        var cell = el('div', 'bb-count bb-count--' + c[0]);
+        var n = last && last.counts && typeof last.counts[c[0]] === 'number' ? last.counts[c[0]] : null;
+        if (n === 0 || n === null) cell.classList.add('is-zero');
+        cell.appendChild(el('dt', '', c[1]));
+        cell.appendChild(el('dd', '', n === null ? '–' : String(n)));
+        dl.appendChild(cell);
+      });
+      li.appendChild(dl);
+      cards.push(li);
+    });
+    list.replaceChildren.apply(list, cards);
+    list.hidden = false;
+    empty.hidden = true;
+  }
+
+  function fetchJSON(url) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS);
+    return fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache', signal: ctrl.signal, headers: { 'Accept': 'application/json' } })
+      .then(function (r) {
+        clearTimeout(timer);
+        if (!r.ok) throw new Error('status ' + r.status);
+        return r.json();
+      }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  // Monitor's origin: https and a plain host name, with an optional port,
+  // and nothing else.
+  var ORIGIN_RE = /^https:\/\/[a-z0-9.-]+(?::[0-9]{1,5})?$/;
+
+  function refresh(strip) {
+    var origin = strip.dataset.monitorOrigin;
+    if (!ORIGIN_RE.test(origin)) return;
+    var api = origin + '/api/monitor/v1';
+    Promise.all([fetchJSON(api + '/summary'), fetchJSON(api + '/assurance')]).then(function (res) {
+      showSummary(strip, res[0]);
+      showAssurance(strip, res[1]);
+    }).catch(function () {
+      setAllCells(strip, 'Unavailable');
+      setStatus(strip, 'Monitor could not be reached, so no figures are shown. If this lasts, Monitor may be stopped; this page works without it.', 'error');
+      var list = strip.querySelector('[data-assurance]');
+      var empty = strip.querySelector('[data-assurance-empty]');
+      list.hidden = true;
+      empty.hidden = false;
+      empty.textContent = 'The check results could not be loaded from Monitor.';
+    });
+  }
+
+  function startStrip(strip) {
+    var timer = null;
+    setStatus(strip, 'Loading the latest figures from Monitor.', 'loading');
+    function tick() {
+      if (document.visibilityState === 'visible') refresh(strip);
+    }
+    tick();
+    timer = setInterval(tick, POLL_MS);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') tick();
+    });
+    window.addEventListener('pagehide', function () { clearInterval(timer); });
+  }
+
+  // ---- Copy buttons ----
+
+  function startCopy(button) {
+    var target = document.getElementById(button.dataset.copy);
+    if (!target || !navigator.clipboard) return;
+    var status = button.closest('.bb-agent').querySelector('.bb-copied');
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(target.textContent).then(function () {
+        status.textContent = 'The instructions have been copied. Paste them into your agent.';
+      }, function () {
+        status.textContent = 'The instructions could not be copied. Select the text and copy it instead.';
+      });
+    });
+  }
+
+  function start() {
+    document.querySelectorAll('.bb-strip[data-monitor-origin]').forEach(startStrip);
+    document.querySelectorAll('button.bb-copy[data-copy]').forEach(startCopy);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();

@@ -1,0 +1,4 @@
+{{- /* Backbar: the address of a Monitor page, on Monitor's own address.
+  Usage: [the resources page]({{< monitor-url "resources/" >}}) */ -}}
+{{- $origin := site.Params.backbar.monitorOrigin | default "" -}}
+{{- print (strings.TrimRight "/" $origin) "/monitor/" (.Get 0 | default "") -}}

@@ -1,0 +1,14 @@
+{{- /* Backbar: a block of instructions to paste into an AI agent, the main
+  action on each start page. The text is shown as written, in a <pre>, so a
+  reader without JavaScript can select it; the copy button is shown only
+  once the script can copy. Usage:
+  {{< agent-instructions id="establish" label="Instructions for your agent" >}}…{{< /agent-instructions >}} */ -}}
+{{- $id := .Get "id" | default "agent" -}}
+<div class="bb-agent">
+  <div class="bb-agent-head">
+    <p class="bb-agent-label" id="bb-agent-label-{{ $id }}">{{ .Get "label" | default "Instructions for your agent" }}</p>
+    <button type="button" class="bb-copy" data-copy="bb-agent-{{ $id }}" hidden>Copy the instructions</button>
+  </div>
+  <pre class="bb-agent-text" id="bb-agent-{{ $id }}" aria-labelledby="bb-agent-label-{{ $id }}" tabindex="0">{{ trim (string .Inner) "\n" }}</pre>
+  <p class="bb-copied" role="status" aria-live="polite"></p>
+</div>
