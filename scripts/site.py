@@ -39,8 +39,10 @@ Needs Python 3.9 or later and PyYAML (python3 -m pip install pyyaml).
 from __future__ import annotations
 
 import html
+import html.parser
 import json
 import os
+import posixpath
 import re
 import sys
 import urllib.parse
@@ -710,7 +712,7 @@ def check_repo(site: dict) -> list[str]:
             (r"(?i)<style\b", "a <style> element"),
             (r"(?i)<iframe\b", "an embedded page (<iframe>)"),
             (r"(?i)<[a-z][^>]*\sstyle\s*=", "a style= attribute"),
-            (r"(?i)<[a-z][^>]*\son[a-z]+\s*=", "an on...= event attribute"),
+            (r"(?i)<[a-z][^>]*[\s/]on[a-z]+\s*=", "an on...= event attribute"),
         ):
             if re.search(pattern, body):
                 p.append(f"{rel} contains {what}; pages are plain Markdown and the theme's shortcodes")
@@ -1089,6 +1091,156 @@ LEAK_TEXT = {
 }
 
 
+# The scripts a built page may load: the theme's and the template's own,
+# exactly as Hugo emits them, with Hugo's fingerprint where it adds one.
+# The content editor's pages under /admin/ load its files as well.
+SCRIPT_FILES = (
+    re.compile(r"/js/main-head\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(r"/js/main\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(r"/js/flexsearch\.bundle\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(r"/js/handbook\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(r"/en\.search\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(r"/en\.search-dialog\.min\.[0-9a-f]{32,64}\.js"),
+    # This site's own script, assets/js/backbar.js.
+    re.compile(r"/js/backbar\.min\.[0-9a-f]{32,64}\.js"),
+)
+ADMIN_SCRIPT_FILES = ("/admin/decap-cms.js", "/admin/hextra-shortcodes.js", "/admin/preview-template.js", "/admin/preview.js")
+# Attributes that hold an address, and the addresses that run script.
+URL_ATTRS = {
+    "href", "src", "action", "formaction", "xlink:href", "data", "poster", "background",
+    "ping", "cite", "lowsrc", "dynsrc", "manifest", "codebase", "longdesc", "usemap", "icon",
+    "to", "from", "values", "by",
+}
+SCRIPT_URL_RE = re.compile(r"^(?:javascript:|vbscript:|data:text/html|data:image/svg\+xml|data:application/xhtml)", re.I)
+# The built files the checks read: every text file a browser may open.
+SCANNED_SUFFIXES = {".html", ".htm", ".xhtml", ".xml", ".svg", ".json"}
+
+
+class _ScriptFinder(html.parser.HTMLParser):
+    """Collects every script, event attribute and script address in a file.
+
+    Nothing is treated as inert: a <template>, <noscript> or comment does
+    not hide what follows from the check."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.found: list[str] = []
+        self.in_script = False
+        self.script_text = ""
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        names = {n.lower(): (v or "") for n, v in attrs}
+        for name, value in attrs:
+            name = name.lower()
+            value = value or ""
+            if name.startswith("on"):
+                self.found.append(f"an {name}= attribute on <{tag}>")
+            elif name == "srcdoc":
+                self.found.append(f"an embedded page (srcdoc=) on <{tag}>")
+            elif name in URL_ATTRS and value:
+                # Browsers ignore control characters and spaces in a scheme.
+                v = re.sub(r"[\x00-\x20]", "", value)
+                if SCRIPT_URL_RE.match(v) or (name in ("values",) and re.search(r"(?i)javascript:|vbscript:", v)):
+                    self.found.append(f"a script address in {name}= on <{tag}>: {value[:60]!r}")
+        if tag in ("set", "animate", "animatemotion", "animatetransform") and names.get("attributename", "").lower() in ("href", "xlink:href"):
+            self.found.append(f"an animated link address on <{tag}>")
+        if tag == "script":
+            src = names.get("src")
+            if src:
+                self.found.append(f"script:{src}")
+            else:
+                self.in_script, self.script_text = True, ""
+
+    def handle_startendtag(self, tag: str, attrs: list) -> None:
+        self.handle_starttag(tag, attrs)
+        if tag == "script" and self.in_script:
+            self.handle_endtag(tag)
+
+    def handle_data(self, data: str) -> None:
+        if self.in_script:
+            self.script_text += data
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script" and self.in_script:
+            self.in_script = False
+            if not re.fullmatch(r"\s*", self.script_text):
+                self.found.append(f"an inline <script>: {self.script_text.strip()[:60]!r}")
+            else:
+                self.found.append("an inline <script>")
+
+
+def _script_allowed(src: str, admin: bool) -> bool:
+    """Whether src is exactly one of the theme's script files, on this site."""
+    if re.search(r"[\x00-\x20\\]", src):
+        return False
+    parts = urllib.parse.urlsplit(src)
+    if parts.scheme or parts.netloc or parts.query or parts.fragment:
+        return False
+    path = urllib.parse.unquote(parts.path)
+    if ".." in path.split("/") or posixpath.normpath(path) != path:
+        return False
+    if any(r.fullmatch(path) for r in SCRIPT_FILES):
+        return True
+    return admin and path in ADMIN_SCRIPT_FILES
+
+
+def _scan_markup(text: str, rel: str, admin: bool) -> list[str]:
+    finder = _ScriptFinder()
+    finder.feed(text)
+    finder.close()
+    p = []
+    for x in finder.found:
+        if x.startswith("script:"):
+            if not _script_allowed(x[len("script:"):], admin):
+                p.append(f"{rel} loads a script that is not one of the theme's: {x[len('script:'):]}")
+        else:
+            p.append(f"{rel} contains {x}")
+    return p
+
+
+def _json_strings(value) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [s for v in value for s in _json_strings(v)]
+    if isinstance(value, dict):
+        return [s for k, v in value.items() for s in _json_strings(k) + _json_strings(v)]
+    return []
+
+
+def check_scripts(build: Path) -> list[str]:
+    """Every script in the built site is one of the theme's own files.
+
+    Raw HTML is off, so page content cannot add a script, an event attribute
+    or a javascript: address. This proves it on the built site, whatever the
+    shortcodes and Hugo do with what an editor writes (CRM-013). It reads
+    every HTML, XML, SVG and JSON file: an XML file's escaped HTML (a feed's
+    descriptions) and a JSON file's strings (the search index) are read as
+    HTML too."""
+    p: list[str] = []
+    for f in sorted(build.rglob("*")):
+        if not f.is_file() or f.suffix.lower() not in SCANNED_SUFFIXES:
+            continue
+        rel = f.relative_to(build).as_posix()
+        admin = rel.startswith("admin/")
+        raw = f.read_text(encoding="utf-8", errors="replace")
+        texts = [raw]
+        if f.suffix.lower() == ".xml":
+            texts.append(html.unescape(raw))
+        elif f.suffix.lower() == ".json":
+            try:
+                texts = _json_strings(json.loads(raw)) or [raw]
+            except ValueError:
+                texts = [raw]
+        found: list[str] = []
+        for t in texts:
+            for x in _scan_markup(t, rel, admin):
+                if x not in found:
+                    found.append(x)
+        p.extend(found)
+    return p
+
+
 def cmd_leaks(build: Path) -> int:
     site = load_site()
     if check_site(site):
@@ -1096,6 +1248,13 @@ def cmd_leaks(build: Path) -> int:
         return 1
     if not build.is_dir() or not (build / "index.html").is_file():
         print(f"site.leaks: {build} does not look like a built site (no index.html)", file=sys.stderr)
+        return 1
+    scripts = check_scripts(build)
+    if scripts:
+        print("The built site carries script that is not the theme's own:", file=sys.stderr)
+        for x in scripts:
+            print(f"  - {x}", file=sys.stderr)
+        print("Pages are plain Markdown and the theme's shortcodes, and raw HTML is off. Remove the script from the page or layout that shows it.", file=sys.stderr)
         return 1
     # On a protected site with emergency sections, User-only pages are read
     # too, for images taken from static/images/.
