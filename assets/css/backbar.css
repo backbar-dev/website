@@ -52,3 +52,8 @@
 .bb-catalogue { width: 100%; border-collapse: collapse; }
 .bb-catalogue th, .bb-catalogue td { padding: 8px; border-bottom: 1px solid var(--brand-rule); text-align: left; }
 .bb-unavailable { color: var(--brand-muted); }
+/* The catalogue tables are Markdown, so the first column (the row's name)
+   is bold, and from the third column on the cells are muted, as the raw HTML
+   tables' row headers and "Not yet available" cells were. */
+.bb-catalogue tbody td:first-child { font-weight: 600; }
+.bb-catalogue tbody td:nth-child(n+3) { color: var(--brand-muted); }

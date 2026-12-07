@@ -10,9 +10,7 @@ built with Backbar's own templates. It is not available yet.
 Each app below carries four links. A link that is not live yet is shown as
 not yet available.
 
-<table class="bb-catalogue">
-  <thead><tr><th scope="col">App</th><th scope="col">Explore</th><th scope="col">Brief</th><th scope="col">Source</th><th scope="col">Verification</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Monitor, the server's operational and security evidence</th><td><a href="{{< monitor-url >}}">Open Monitor</a></td><td class="bb-unavailable">Not yet available</td><td class="bb-unavailable">Not yet available</td><td class="bb-unavailable">Not yet available</td></tr>
-  </tbody>
-</table>
+| App | Explore | Brief | Source | Verification |
+|---|---|---|---|---|
+| Monitor, the server\'s operational and security evidence | [Open Monitor]({{< monitor-url >}}) | Not yet available | Not yet available | Not yet available |
+{.bb-catalogue}
