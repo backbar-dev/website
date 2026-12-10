@@ -1,5 +1,6 @@
 # The site's everyday commands. Each needs Hugo (extended edition) at the
-# version in .hugo-version, and Python 3 with PyYAML for the checks.
+# version in .hugo-version, Python 3 with PyYAML, and Node.js 18+ for the
+# landing adapter tests (no npm packages).
 
 HUGO ?= hugo
 PYTHON ?= python3
@@ -20,8 +21,10 @@ build: hugo-version
 access:
 	$(PYTHON) scripts/site.py access
 
-## check: everything CI checks. Run it before every commit.
+## check: build, access/leak checks and landing regressions. CI also scans secrets.
 check: hugo-version
+	$(PYTHON) -m unittest discover -s tests -p 'test_*.py'
+	node --test tests/*.test.cjs
 	$(PYTHON) scripts/site.py validate
 	$(HUGO) --quiet --environment production --destination "$(CHECK_DIR)" --cleanDestinationDir
 	$(PYTHON) scripts/site.py leaks "$(CHECK_DIR)"

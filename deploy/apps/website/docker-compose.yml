@@ -1,0 +1,31 @@
+# A Block build served by the same published Caddy runtime pinned by Machine.
+# Source and output hashes are recorded in BUILD.json beside the read-only site.
+services:
+  website:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    # CIS Docker section 5. This service has no persistent data or secrets.
+    # First free existing-image app uid (register-app range 10000–59999).
+    user: "10000:10000"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev,noexec
+    environment:
+      XDG_CONFIG_HOME: /tmp/config
+      XDG_DATA_HOME: /tmp/data
+    volumes:
+      - ./site:/srv/site:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    cgroup_parent: vps-noswap.slice
+    mem_limit: 64m
+    pids_limit: 64
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    # Caddy reaches the service through its generated per-app proxy network.

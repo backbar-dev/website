@@ -3,33 +3,8 @@
   "access": "public",
   "brand": "neutral",
   "cms": false,
-  "offline": true,
+  "offline": false,
   "offline_days": 30,
-  "recently_viewed": true,
-  "sections": [
-    {
-      "path": "start",
-      "access": "public",
-      "offline": true,
-      "colour": 0
-    },
-    {
-      "path": "explore",
-      "access": "public",
-      "offline": true,
-      "colour": 1
-    },
-    {
-      "path": "operate",
-      "access": "public",
-      "offline": true,
-      "colour": 2
-    },
-    {
-      "path": "reference",
-      "access": "public",
-      "offline": true,
-      "colour": 3
-    }
-  ]
+  "recently_viewed": false,
+  "sections": []
 }

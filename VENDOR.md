@@ -57,3 +57,29 @@ that repository's own VENDOR.md lists. When `site.yaml` names an
 organisation's own pack, `_vendor/` also holds that pack's module, at the
 version in `go.mod`. Never edit either here: change the pack's repository,
 tag a release, and let Renovate update `go.mod`, then run `make brands`.
+
+## Waveform landing assets
+
+The refreshed owner-approved design uses three self-hosted variable faces:
+Figtree for headings, wordmark and tabular figures; Atkinson Hyperlegible Next
+for body text; Source Sans 3 for the sailing-club frame. Their files and OFL
+licences are copied unchanged from Label main commit
+`e5687fc00b7a02f9a2ec5df58725333ef58aed71` (v0.4.0).
+
+The supplied Waveform icon is copied unchanged from Label PR #11 commit
+`09abc7fbfa048ebd0403dd6bd72ca98d06730b27`; this uses artwork, not the
+unmerged pack contract. The 180 px Apple icon is rendered from that SVG.
+The social image is the owner's refreshed 10 December 2026 supplied artwork.
+No font or image is downloaded by the build or browser.
+
+| File | SHA-256 |
+|---|---|
+| `assets/fonts/waveform/AtkinsonHyperlegibleNext-Variable.woff2` | `18b2a1a39a2fa298b0ba5390aca68462669826c90925656f1c1f6796e0e1bbaf` |
+| `assets/fonts/waveform/Figtree-Variable.woff2` | `4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd` |
+| `assets/fonts/waveform/SourceSans3-Variable.woff2` | `19143dca075972bc84e3fd9eab7416dd40cc565dccb2435a044bdfabe060c7d5` |
+| `assets/images/waveform/icon.svg` | `1b9bb784e2650ceadd165d8b647b6d9fae8266a70604831d4fbd5c7788630227` |
+| `content/social.png` | `470fd4231061b4ad76da785f159f2bd186917ff294579a9620c0efc8778b2204` |
+| `static/apple-touch-icon.png` | `7b6b9cc174aa3db6431f19141ff0c8546f20e7f5637235795b00c4a594f61c17` |
+| `static/fonts/waveform/OFL-atkinson-hyperlegible-next.txt` | `474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955` |
+| `static/fonts/waveform/OFL-figtree.txt` | `ee23e6c84000126692e112ff067b456470493349f993ceaa8b4d3766dd6fad5d` |
+| `static/fonts/waveform/OFL-source-sans-3.txt` | `18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3` |

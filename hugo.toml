@@ -4,7 +4,7 @@
 # search index, the sitemap, the feeds and the site-wide page lists, and
 # asks search engines not to index it. The server's Caddy rules decide who
 # may read it.
-baseURL = "https://backbar.example.invalid/"
+baseURL = "https://backbar.run/"
 title = "Backbar"
 # <<< end of generated block
 
@@ -21,7 +21,7 @@ enableRobotsTXT = true
 
 # Show "Last updated" dates from git history. The build server clones the
 # repository, so this works there as it does locally.
-enableGitInfo = true
+enableGitInfo = false
 
 defaultContentLanguage = "en"
 locale = "en-AU"
@@ -151,7 +151,7 @@ theme = "hextra"
     notAlternative = true
 
 [outputs]
-  home = ["html", "serviceworker"]
+  home = ["html"]
   page = ["html"]
   section = ["html", "rss"]
 
@@ -160,4 +160,4 @@ theme = "hextra"
 # connect-src. HUGO_PARAMS_BACKBAR_MONITORORIGIN overrides it, as the
 # end-to-end test does.
 [params.backbar]
-  monitorOrigin = "https://monitor.example.invalid"
+  monitorOrigin = "https://monitor.backbar.run"
