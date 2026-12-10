@@ -1,0 +1,11 @@
+# The interim landing is one Block page. Keep Handbook sources and modules
+# in the repository without publishing their pages or unused static assets.
+disableKinds = ["taxonomy", "term", "RSS", "sitemap", "404"]
+theme = []
+[module]
+  [[module.imports]]
+    path = "hextra"
+    disable = true
+  [[module.imports]]
+    path = "github.com/uppertoe/vps-site-brands"
+    disable = true

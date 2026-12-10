@@ -1,0 +1,7 @@
+# The public, noindex interim Block landing page. No identity or content editor.
+# scaffold-lint: public -- Backbar's public landing page, with no user data
+{$DOMAIN} {
+	reverse_proxy website:8080 {
+		import strip_public
+	}
+}
