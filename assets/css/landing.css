@@ -59,12 +59,12 @@ body{margin:0} a{color:#0B1220} a:hover{color:#5C4A0E}
 .wf-demo-address{margin-left:8px}
 .wf-demo-banner{background:#1B3A6B;color:#FFFFFF;padding:18px 22px;display:flex;align-items:center;gap:12px}
 .wf-demo-brand{font-weight:700;font-size:20px}
-.wf-demo-content{padding:20px 22px;background:#FBF8F2;display:flex;flex-direction:column;gap:12px;color:#1B2A3F}
+.wf-demo-content{padding:20px 22px;background:#FAFBFB;display:flex;flex-direction:column;gap:12px;color:#17283B}
 .wf-demo-greeting{font-weight:600;font-size:18px}
-.wf-demo-card{background:#FFFFFF;border:1px solid #E5DCCB;border-radius:10px;padding:12px 14px}
+.wf-demo-card{background:#FFFFFF;border:1px solid #D8E0E5;border-radius:10px;padding:12px 14px}
 .wf-demo-card-title{font-weight:700}
-.wf-demo-card-detail{font-size:14px;color:#5B5246}
-.wf-demo-caption{padding:10px 22px;background:#FFFFFF;border-top:1px solid #E5DCCB;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:#5A6880}
+.wf-demo-card-detail{font-size:14px;color:#506175}
+.wf-demo-caption{padding:10px 22px;background:#FFFFFF;border-top:1px solid #D8E0E5;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:#506175}
 .wf-evidence{background:#FFFFFF;border-top:1px solid #D6DCE5;border-bottom:1px solid #D6DCE5}
 .wf-evidence-inner{max-width:1200px;margin:0 auto;padding:72px 32px;display:flex;flex-direction:column;gap:28px}
 .wf-evidence-card{border:1px solid #D6DCE5;border-radius:6px;padding:20px;text-decoration:none;color:#0B1220;display:flex;flex-direction:column;gap:8px}
