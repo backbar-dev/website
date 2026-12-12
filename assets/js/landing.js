@@ -56,7 +56,9 @@
     // Requests can straddle a collector snapshot rollover. Every displayed
     // measurement must expire with its own evidence, even if refreshes fail.
     if (!missing(values.drill)) expiresAt = Math.min(expiresAt, deadline(recordsAnswer));
-    return { values, expiresAt };
+    // An empty index can only explain the missing age while it is fresh.
+    const emptyUntil = values.drill === MISSING ? deadline(recordsAnswer) : null;
+    return { values, expiresAt, emptyUntil };
   }
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { fresh, summary, drill, display };
@@ -65,14 +67,28 @@
   const panel = document.getElementById('live-panel');
   const fallback = document.getElementById('live-fallback');
   if (!panel || !fallback) return;
-  let timer, expiry, validUntil = 0, running = false;
+  let timer, expiry, validUntil = 0, emptyUntil = null, running = false;
   function hide() {
+    clearTimeout(expiry);
     validUntil = 0;
+    emptyUntil = null;
     panel.hidden = true;
     fallback.hidden = false;
   }
+  function checkExpiry() {
+    const now = Date.now();
+    if (now >= validUntil) { hide(); return; }
+    clearTimeout(expiry);
+    if (emptyUntil !== null && now >= emptyUntil) {
+      panel.querySelector('[data-metric="drill"]').textContent = UNAVAILABLE;
+      emptyUntil = null;
+    }
+    const next = Math.min(validUntil, emptyUntil ?? validUntil);
+    expiry = setTimeout(checkExpiry, next - now);
+  }
   function reveal() {
-    if (Date.now() >= validUntil || fallback.matches(':focus-within')) return;
+    checkExpiry();
+    if (!validUntil || fallback.matches(':focus-within')) return;
     panel.hidden = false;
     fallback.hidden = true;
   }
@@ -109,10 +125,9 @@
         const el = panel.querySelector('[data-metric="' + name + '"]');
         el.title = m && m.measured_at ? m.source + ' · ' + m.measured_at + (m.window_seconds ? ' · ' + m.window_seconds + ' s window' : '') : '';
       }
-      clearTimeout(expiry);
       validUntil = state.expiresAt;
+      emptyUntil = state.emptyUntil;
       reveal();
-      expiry = setTimeout(hide, Math.max(0, validUntil - Date.now()));
     } catch (_) { hide(); }
     finally { running = false; }
   }
@@ -121,7 +136,7 @@
     if (!document.hidden) {
       // Background timers may be throttled; never reveal an expired panel
       // while waiting for the first response after the tab returns.
-      if (Date.now() >= validUntil) hide();
+      checkExpiry();
       refresh();
       timer = setInterval(refresh, 30000);
     }

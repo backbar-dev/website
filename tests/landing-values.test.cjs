@@ -55,11 +55,8 @@ test('missing or stale drill evidence cannot shorten a valid summary or become a
  assert.equal(display(s,r,now).values.drill,'Unavailable');
  assert.equal(display(s,r,now).expiresAt,now+70000);
 });
-test('browser adapter hides split-snapshot evidence at its deadline before a failed refresh',async()=>{
+async function render(s,r) {
  const vm=require('node:vm'),fs=require('node:fs');
- const s=envelope({apps_running:metric(2,'apps')}),r=recordEnvelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
- s.snapshot.freshness.generated_at=new Date(now-10000).toISOString();
- r.snapshot.freshness.generated_at=new Date(now-80000).toISOString();
  const fields={};for(const name of ['latency','memory','apps','drill'])fields[name]={textContent:'',toggleAttribute(){}};
  const panel={hidden:true,querySelector:selector=>fields[selector.match(/"([a-z]+)"/)[1]]},fallback={hidden:false,matches:()=>false,addEventListener(){}};
  let clock=now,next=0,fail=false;const timers=new Map(),events={};
@@ -72,11 +69,41 @@ test('browser adapter hides split-snapshot evidence at its deadline before a fai
   fetch:async url=>{if(fail)throw new Error('unavailable');return {ok:true,json:async()=>url.endsWith('/summary')?s:r};}
  });
  await new Promise(resolve=>setImmediate(resolve));
+ return {panel,fields,fallback,timers,events,document,advance:ms=>{clock+=ms;},failReads:()=>{fail=true;}};
+}
+
+test('an empty drill list expires independently while the summary remains fresh',async()=>{
+ const s=envelope({apps_running:metric(2,'apps')}),r=recordEnvelope({records:[]});
+ r.snapshot.freshness.generated_at=new Date(now-80000).toISOString();
+ for (const background of [false,true]) {
+  const {panel,fields,timers,events,document,advance}=await render(s,r);
+  assert.equal(fields.drill.textContent,'Not yet measured');
+  const [expiry]=timers.values();
+  assert.equal(expiry.ms,10000);
+  advance(10001);
+  if(background){
+   document.hidden=true;events.visibilitychange();
+   document.hidden=false;events.visibilitychange();
+  }else expiry.fn();
+  assert.equal(fields.drill.textContent,'Unavailable');
+  assert.equal(panel.hidden,false);
+  assert.equal(fields.apps.textContent,'2');
+  const remaining=[...timers.values()].filter(timer=>timer.ms>10000);
+  assert.equal(remaining.length,1);
+  assert.equal(remaining[0].ms,59999);
+ }
+});
+
+test('browser adapter hides split-snapshot evidence at its deadline before a failed refresh',async()=>{
+ const s=envelope({apps_running:metric(2,'apps')}),r=recordEnvelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
+ s.snapshot.freshness.generated_at=new Date(now-10000).toISOString();
+ r.snapshot.freshness.generated_at=new Date(now-80000).toISOString();
+ const {panel,fields,fallback,timers,events,document,advance,failReads}=await render(s,r);
  assert.equal(panel.hidden,false);assert.equal(fields.drill.textContent,'1 day');
  const expiry=[...timers.values()];assert.equal(expiry.length,1);assert.equal(expiry[0].ms,10000);
  // Simulate a throttled background timer: returning to the tab must hide the
  // expired evidence synchronously, before its next network request completes.
- document.hidden=true;events.visibilitychange();clock=now+11000;fail=true;
+ document.hidden=true;events.visibilitychange();advance(11000);failReads();
  document.hidden=false;events.visibilitychange();
  assert.equal(panel.hidden,true);assert.equal(fallback.hidden,false);
  expiry[0].fn();assert.equal(panel.hidden,true);

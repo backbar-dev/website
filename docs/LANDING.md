@@ -70,7 +70,8 @@ The page shows the age only when the records index reports collected status
 and zero refusals. Monitor counts refusals across all topics, so the page
 cannot tell whether a missing record was a later attempt. If the index is missing,
 incomplete or stale, the drill age reads “Unavailable”. A complete index
-with no recorded attempt shows “Not yet measured”. The other three figures
+with no recorded attempt shows “Not yet measured”. If that index expires first,
+only this message changes to “Unavailable”. The other three figures
 still use the summary and show “Not yet measured” for missing or invalid values.
 
 A refused, unavailable, stale or malformed summary shows “See the live figures
