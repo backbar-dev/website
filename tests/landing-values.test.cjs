@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { summary, drill, display } = require('../assets/js/landing.js');
 const now = Date.parse('2026-12-10T12:00:00Z');
 const envelope = data => ({schema:'backbar.monitor.api/1',served_at:'2026-12-10T12:00:00Z',snapshot:{freshness:{state:'fresh',generated_at:'2026-12-10T11:59:40Z',stale_after_seconds:90}},data:{schema:'backbar.monitor.run/1',kind:'live measurement',...data}});
+const recordEnvelope = data => envelope({status:'collected', refused:0, ...data});
 const metric = (value,unit) => ({status:'measured',value,unit});
 test('uses app count, not container count; preserves MiB and ms',()=>{
  assert.deepEqual(summary(envelope({apps_running:metric(2,'apps'),containers_running:metric(6,'containers'),memory_available_mib:metric(2048,'MiB'),latency_p95_ms:metric(75,'ms')}),now),{apps:'2',memory:'2048 MiB',latency:'75 ms'});
@@ -19,9 +20,9 @@ test('stale, future and wrong-schema snapshots are refused',()=>{
 });
 test('last drill is the latest dated recovery attempt, including a failure',()=>{
  const records=[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-07T12:00:00Z'},{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'fail',observed_at:'2026-12-09T12:00:00Z'}];
- assert.equal(drill(envelope({records}),now),'1 day');
- assert.equal(drill(envelope({records:[]}),now),'Not yet measured');
- records[1].observed_at='2027-01-01';assert.equal(drill(envelope({records}),now),'3 days');
+ assert.equal(drill(recordEnvelope({records}),now),'1 day');
+ assert.equal(drill(recordEnvelope({records:[]}),now),'Not yet measured');
+ records[1].observed_at='2027-01-01';assert.equal(drill(recordEnvelope({records}),now),'3 days');
 });
 
 test('malformed summaries fall back while genuine missing measurements remain explicit',()=>{
@@ -35,7 +36,7 @@ test('malformed summaries fall back while genuine missing measurements remain ex
 test('split snapshots expire at the earlier displayed evidence deadline',()=>{
  const record={schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'};
  for (const [summaryAge,recordsAge] of [[10,80],[80,10]]) {
-  const s=envelope({apps_running:metric(2,'apps')}),r=envelope({records:[record]});
+  const s=envelope({apps_running:metric(2,'apps')}),r=recordEnvelope({records:[record]});
   s.snapshot.freshness.generated_at=new Date(now-summaryAge*1000).toISOString();
   r.snapshot.freshness.generated_at=new Date(now-recordsAge*1000).toISOString();
   const state=display(s,r,now);
@@ -45,18 +46,18 @@ test('split snapshots expire at the earlier displayed evidence deadline',()=>{
 });
 test('missing or stale drill evidence cannot shorten a valid summary or become a value',()=>{
  const s=envelope({});
- for (const r of [null,envelope({records:[]})]) {
-  assert.equal(display(s,r,now).values.drill,'Not yet measured');
+ for (const [r, expected] of [[null,'Unavailable'], [recordEnvelope({records:[]}), 'Not yet measured']]) {
+  assert.equal(display(s,r,now).values.drill,expected);
   assert.equal(display(s,r,now).expiresAt,now+70000);
  }
- const r=envelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
+ const r=recordEnvelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
  r.snapshot.freshness.generated_at=new Date(now-100000).toISOString();
- assert.equal(display(s,r,now).values.drill,'Not yet measured');
+ assert.equal(display(s,r,now).values.drill,'Unavailable');
  assert.equal(display(s,r,now).expiresAt,now+70000);
 });
 test('browser adapter hides split-snapshot evidence at its deadline before a failed refresh',async()=>{
  const vm=require('node:vm'),fs=require('node:fs');
- const s=envelope({apps_running:metric(2,'apps')}),r=envelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
+ const s=envelope({apps_running:metric(2,'apps')}),r=recordEnvelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
  s.snapshot.freshness.generated_at=new Date(now-10000).toISOString();
  r.snapshot.freshness.generated_at=new Date(now-80000).toISOString();
  const fields={};for(const name of ['latency','memory','apps','drill'])fields[name]={textContent:'',toggleAttribute(){}};
@@ -90,12 +91,27 @@ test('a drill without a category counts as a recovery attempt in either order', 
     const latest = {schema:'backbar.evidence/1', topic:'drill', outcome,
       observed_at:'2026-12-09T12:00:00Z'};
     for (const records of [[latest], [latest, prior], [prior, latest]]) {
-      assert.equal(drill(envelope({records}), now), '1 day');
+      assert.equal(drill(recordEnvelope({records}), now), '1 day');
     }
     for (const invalid of [{category:'other'}, {category:null}, {category:''},
       {topic:'benchmark'}, {outcome:'unknown'}, {observed_at:'2027-01-01'},
       {observed_at:'unknown'}, {schema:'unknown'}]) {
-      assert.equal(drill(envelope({records:[prior, {...latest, ...invalid}]}), now), '3 days');
+      assert.equal(drill(recordEnvelope({records:[prior, {...latest, ...invalid}]}), now), '3 days');
     }
+  }
+});
+
+test('an incomplete records index hides only the drill age', () => {
+  const records = [{schema:'backbar.evidence/1', topic:'drill', outcome:'pass', observed_at:'2026-12-07T12:00:00Z'}];
+  const s = envelope({apps_running:metric(2,'apps')});
+  const complete = recordEnvelope({records});
+  assert.equal(display(s, complete, now).values.drill, '3 days');
+  for (const fields of [{refused:1}, {refused:-1}, {refused:'0'}, {refused:null},
+      {refused:undefined}, {status:undefined}, {status:'unavailable'}, {status:'not recorded'}]) {
+    const r = recordEnvelope({records, ...fields});
+    r.snapshot.freshness.generated_at = new Date(now - 80000).toISOString();
+    const state = display(s, r, now);
+    assert.deepEqual(state.values, {...summary(s, now), drill:'Unavailable'});
+    assert.equal(state.expiresAt, now + 70000);
   }
 });

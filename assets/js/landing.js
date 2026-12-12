@@ -4,6 +4,8 @@
   'use strict';
   const ORIGIN = 'https://monitor.backbar.run';
   const MISSING = 'Not yet measured';
+  const UNAVAILABLE = 'Unavailable';
+  const missing = value => value === MISSING || value === UNAVAILABLE;
   const LIMIT = 8000;
   function fresh(answer, now) {
     if (!answer || answer.schema !== 'backbar.monitor.api/1' || !answer.snapshot) return false;
@@ -31,7 +33,9 @@
     };
   }
   function drill(answer, now) {
-    if (!fresh(answer, now) || !answer.data || !Array.isArray(answer.data.records)) return MISSING;
+    // The refusal count covers every topic. A missing record could be a later attempt.
+    if (!fresh(answer, now) || !answer.data || answer.data.status !== 'collected' ||
+        answer.data.refused !== 0 || !Array.isArray(answer.data.records)) return UNAVAILABLE;
     // Last recovery drill means the last recorded attempt, not a claim it passed.
     const served = Date.parse(answer.served_at);
     const dates = answer.data.records.filter(r => r && r.schema === 'backbar.evidence/1' &&
@@ -51,7 +55,7 @@
     let expiresAt = deadline(summaryAnswer);
     // Requests can straddle a collector snapshot rollover. Every displayed
     // measurement must expire with its own evidence, even if refreshes fail.
-    if (values.drill !== MISSING) expiresAt = Math.min(expiresAt, deadline(recordsAnswer));
+    if (!missing(values.drill)) expiresAt = Math.min(expiresAt, deadline(recordsAnswer));
     return { values, expiresAt };
   }
   if (typeof module !== 'undefined' && module.exports) {
@@ -86,7 +90,7 @@
       for (const [name, value] of Object.entries(values)) {
         const el = panel.querySelector('[data-metric="' + name + '"]');
         el.textContent = value;
-        el.toggleAttribute('data-missing', value === MISSING);
+        el.toggleAttribute('data-missing', missing(value));
       }
       // Keep each period/source available without changing the approved visible copy.
       for (const [name, key] of [['latency','latency_p95_ms'],['memory','memory_available_mib'],['apps','apps_running']]) {

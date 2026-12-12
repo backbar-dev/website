@@ -66,7 +66,12 @@ The p95 measurement belongs to the collector's recorded window, not an
 instantaneous request; its source, timestamp and window are available on the
 value's title. Last restore drill means the latest recorded recovery attempt,
 including a failed attempt; it is not a claim that a restore succeeded.
-Missing or invalid values read “Not yet measured”.
+The page shows the age only when the records index reports collected status
+and zero refusals. Monitor counts refusals across all topics, so the page
+cannot tell whether a missing record was a later attempt. If the index is missing,
+incomplete or stale, the drill age reads “Unavailable”. A complete index
+with no recorded attempt shows “Not yet measured”. The other three figures
+still use the summary and show “Not yet measured” for missing or invalid values.
 
 A refused, unavailable, stale or malformed summary shows “See the live figures
 in Monitor”. That same link works before JavaScript loads and when it is
