@@ -2,8 +2,8 @@
 
 This is a Block build of the owner's Waveform design, approved on 10 December
 2026. It serves one public page at `https://backbar.run/` and remains noindex
-until the owner approves indexing. The public links lead to the read-only South Bay site,
-the Build Journal and its offline Bookings example. The member view is an
+until the owner approves indexing. The public links lead to the read-only South Bay site
+and the Build Journal. The member view is an
 illustration. It offers no sign-in or reservation. Keep the Journal source
 link separate from the published Journal and preserve the Monitor fallback.
 
