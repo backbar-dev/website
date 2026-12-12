@@ -61,7 +61,7 @@ test('browser adapter hides split-snapshot evidence at its deadline before a fai
  s.snapshot.freshness.generated_at=new Date(now-10000).toISOString();
  r.snapshot.freshness.generated_at=new Date(now-80000).toISOString();
  const fields={};for(const name of ['latency','memory','apps','drill'])fields[name]={textContent:'',toggleAttribute(){}};
- const panel={hidden:true,querySelector:selector=>fields[selector.match(/"([a-z]+)"/)[1]]},fallback={hidden:false};
+ const panel={hidden:true,querySelector:selector=>fields[selector.match(/"([a-z]+)"/)[1]]},fallback={hidden:false,matches:()=>false,addEventListener(){}};
  let clock=now,next=0,fail=false;const timers=new Map(),events={};
  const document={hidden:false,getElementById:id=>id==='live-panel'?panel:fallback,addEventListener:(name,fn)=>events[name]=fn};
  class Clock extends Date {static now(){return clock;}}

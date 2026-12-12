@@ -66,7 +66,18 @@
   const fallback = document.getElementById('live-fallback');
   if (!panel || !fallback) return;
   let timer, expiry, validUntil = 0, running = false;
-  function hide() { panel.hidden = true; fallback.hidden = false; }
+  function hide() {
+    validUntil = 0;
+    panel.hidden = true;
+    fallback.hidden = false;
+  }
+  function reveal() {
+    if (Date.now() >= validUntil || fallback.matches(':focus-within')) return;
+    panel.hidden = false;
+    fallback.hidden = true;
+  }
+  // Let the browser finish moving focus before replacing the link.
+  fallback.addEventListener('focusout', () => setTimeout(reveal, 0));
   async function read(path) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), LIMIT);
@@ -98,10 +109,9 @@
         const el = panel.querySelector('[data-metric="' + name + '"]');
         el.title = m && m.measured_at ? m.source + ' · ' + m.measured_at + (m.window_seconds ? ' · ' + m.window_seconds + ' s window' : '') : '';
       }
-      panel.hidden = false;
-      fallback.hidden = true;
       clearTimeout(expiry);
       validUntil = state.expiresAt;
+      reveal();
       expiry = setTimeout(hide, Math.max(0, validUntil - Date.now()));
     } catch (_) { hide(); }
     finally { running = false; }

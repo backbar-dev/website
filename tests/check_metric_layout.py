@@ -34,11 +34,15 @@ def check(browser, partial):
         {"schema": "backbar.evidence/1", "topic": "drill", "outcome": "pass",
          "observed_at": "2026-01-02T12:00:00Z"}]}
 
+    delayed = []
+
     def local(route):
         url = route.request.url
         if url in (API + "summary", API + "records"):
-            data = summary if url.endswith("/summary") else records
-            return route.fulfill(json=envelope(data), headers={"Access-Control-Allow-Origin": ORIGIN[:-1]})
+            if url.endswith("/summary"):
+                delayed.append(route)
+                return
+            return route.fulfill(json=envelope(records), headers={"Access-Control-Allow-Origin": ORIGIN[:-1]})
         if url.startswith(ORIGIN):
             file = (ROOT / (url[len(ORIGIN):] or "index.html")).resolve()
             if file.is_relative_to(ROOT) and file.is_file():
@@ -50,10 +54,23 @@ def check(browser, partial):
     page.clock.set_fixed_time(NOW)
     page.goto(ORIGIN)
     panel = page.locator("#live-panel")
-    expect(panel).to_be_visible()
+    fallback = page.locator("#live-fallback a")
+    for _ in range(20):
+        page.keyboard.press("Tab")
+        if fallback.evaluate("el => el === document.activeElement"):
+            break
+    expect(fallback).to_be_focused()
+    if len(delayed) != 1:
+        raise SystemExit("Expected one pending summary")
+    delayed[0].fulfill(json=envelope(summary), headers={"Access-Control-Allow-Origin": ORIGIN[:-1]})
     expected = ["Not yet measured" if partial else "125 ms", "1024 MiB", "2",
                 "Unavailable" if partial else "3 days"]
     expect(panel.locator(".wf-value")).to_have_text(expected)
+    expect(fallback).to_be_focused()
+    expect(panel).to_be_hidden()
+    page.keyboard.press("Shift+Tab" if partial else "Tab")
+    expect(panel).to_be_visible()
+    expect(page.locator(".wf-secondary-action" if partial else ".wf-demo-notice a")).to_be_focused()
     page.evaluate("document.fonts.ready")
     for family in ("Figtree", "Atkinson Hyperlegible Next"):
         if not page.evaluate("family => [...document.fonts].some(f => f.family.toLowerCase() === family.toLowerCase() && f.status === 'loaded')", family):

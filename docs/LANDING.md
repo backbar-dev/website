@@ -75,7 +75,10 @@ still use the summary and show “Not yet measured” for missing or invalid val
 
 A refused, unavailable, stale or malformed summary shows “See the live figures
 in Monitor”. That same link works before JavaScript loads and when it is
-disabled. No cached, fabricated or placeholder numbers are shipped. Refreshes
+disabled. If the link has keyboard focus when the figures arrive, it stays
+available until focus leaves. The page then shows the figures only if the
+latest refresh succeeded and the evidence is still fresh.
+No cached, fabricated or placeholder numbers are shipped. Refreshes
 stop while the page is hidden, and displayed snapshots expire at their
 earliest displayed evidence deadline, including when summary and records
 come from different collector snapshots. The panel reserves its space through loading, missing
