@@ -50,8 +50,9 @@
     const values = summary(summaryAnswer, now);
     if (!values) return null;
     values.drill = drill(recordsAnswer, now);
+    // The cutoff itself is fresh. Expire on the first millisecond after it.
     const deadline = answer => Date.parse(answer.snapshot.freshness.generated_at) +
-      answer.snapshot.freshness.stale_after_seconds * 1000;
+      answer.snapshot.freshness.stale_after_seconds * 1000 + 1;
     let expiresAt = deadline(summaryAnswer);
     // Requests can straddle a collector snapshot rollover. Every displayed
     // measurement must expire with its own evidence, even if refreshes fail.

@@ -41,19 +41,19 @@ test('split snapshots expire at the earlier displayed evidence deadline',()=>{
   r.snapshot.freshness.generated_at=new Date(now-recordsAge*1000).toISOString();
   const state=display(s,r,now);
   assert.equal(state.values.drill,'1 day');
-  assert.equal(state.expiresAt,now+10000);
+  assert.equal(state.expiresAt,now+10001);
  }
 });
 test('missing or stale drill evidence cannot shorten a valid summary or become a value',()=>{
  const s=envelope({});
  for (const [r, expected] of [[null,'Unavailable'], [recordEnvelope({records:[]}), 'Not yet measured']]) {
   assert.equal(display(s,r,now).values.drill,expected);
-  assert.equal(display(s,r,now).expiresAt,now+70000);
+  assert.equal(display(s,r,now).expiresAt,now+70001);
  }
  const r=recordEnvelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
  r.snapshot.freshness.generated_at=new Date(now-100000).toISOString();
  assert.equal(display(s,r,now).values.drill,'Unavailable');
- assert.equal(display(s,r,now).expiresAt,now+70000);
+ assert.equal(display(s,r,now).expiresAt,now+70001);
 });
 async function render(s,r) {
  const vm=require('node:vm'),fs=require('node:fs');
@@ -79,7 +79,7 @@ test('an empty drill list expires independently while the summary remains fresh'
   const {panel,fields,timers,events,document,advance}=await render(s,r);
   assert.equal(fields.drill.textContent,'Not yet measured');
   const [expiry]=timers.values();
-  assert.equal(expiry.ms,10000);
+  assert.equal(expiry.ms,10001);
   advance(10001);
   if(background){
    document.hidden=true;events.visibilitychange();
@@ -90,7 +90,7 @@ test('an empty drill list expires independently while the summary remains fresh'
   assert.equal(fields.apps.textContent,'2');
   const remaining=[...timers.values()].filter(timer=>timer.ms>10000);
   assert.equal(remaining.length,1);
-  assert.equal(remaining[0].ms,59999);
+  assert.equal(remaining[0].ms,60000);
  }
 });
 
@@ -100,7 +100,7 @@ test('browser adapter hides split-snapshot evidence at its deadline before a fai
  r.snapshot.freshness.generated_at=new Date(now-80000).toISOString();
  const {panel,fields,fallback,timers,events,document,advance,failReads}=await render(s,r);
  assert.equal(panel.hidden,false);assert.equal(fields.drill.textContent,'1 day');
- const expiry=[...timers.values()];assert.equal(expiry.length,1);assert.equal(expiry[0].ms,10000);
+ const expiry=[...timers.values()];assert.equal(expiry.length,1);assert.equal(expiry[0].ms,10001);
  // Simulate a throttled background timer: returning to the tab must hide the
  // expired evidence synchronously, before its next network request completes.
  document.hidden=true;events.visibilitychange();advance(11000);failReads();
@@ -139,6 +139,6 @@ test('an incomplete records index hides only the drill age', () => {
     r.snapshot.freshness.generated_at = new Date(now - 80000).toISOString();
     const state = display(s, r, now);
     assert.deepEqual(state.values, {...summary(s, now), drill:'Unavailable'});
-    assert.equal(state.expiresAt, now + 70000);
+    assert.equal(state.expiresAt, now + 70001);
   }
 });
