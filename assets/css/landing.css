@@ -75,7 +75,11 @@ body{margin:0} a{color:#0B1220} a:hover{color:#5C4A0E}
 .wf-footer-wordmark{font-family:'Figtree',sans-serif;font-weight:700;font-size:22px;color:#E8EEF5;letter-spacing:-.01em}
 .wf-footer-text{font-size:15px}
 [hidden]{display:none!important}
-.wf-demo-notice{margin:0}
+.wf-demo-notice,.wf-journal{margin:0}
+.wf-demo-notice{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.wf-demo-notice a{display:inline-flex;align-items:center;min-height:44px}
+.wf-demo-notice a,.wf-journal a{font-weight:700;text-underline-offset:.2em}
+.wf-demo-notice a:hover,.wf-journal a:hover{text-decoration-thickness:2px}
 .wf-live-fallback{margin:0;padding:22px;border:1px solid #22304A;border-radius:12px;background:#111A2C}.wf-live-fallback a{color:#E8EEF5}
 a:focus-visible{outline:3px solid currentColor;outline-offset:5px}.wf-value{overflow-wrap:anywhere}.wf-value[data-missing]{font-size:17px!important;font-weight:500!important;line-height:1.55}
 /* Reserve the measured panel's space before its request completes or fails.

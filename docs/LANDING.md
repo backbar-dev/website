@@ -2,9 +2,10 @@
 
 This is a Block build of the owner's Waveform design, approved on 10 December
 2026. It serves one public page at `https://backbar.run/` and remains noindex
-until the owner approves indexing. The copy follows the refreshed supplied
-page, with only the brief's substitutions for links, unavailable measurements
-and the unopened demonstration.
+until the owner approves indexing. The public links lead to the read-only South Bay site,
+the Build Journal and its offline Bookings example. The member view is an
+illustration. It offers no sign-in or reservation. Keep the Journal source
+link separate from the published Journal and preserve the Monitor fallback.
 
 Figtree supplies headings, figures and the wordmark. Atkinson Hyperlegible
 Next supplies body text, and Source Sans 3 supplies the sailing-club frame.
