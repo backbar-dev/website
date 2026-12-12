@@ -82,3 +82,20 @@ test('browser adapter hides split-snapshot evidence at its deadline before a fai
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(panel.hidden,true);assert.equal(fallback.hidden,false);
 });
+
+test('a drill without a category counts as a recovery attempt in either order', () => {
+  const prior = {schema:'backbar.evidence/1', topic:'drill', category:'recovery',
+    outcome:'pass', observed_at:'2026-12-07T12:00:00Z'};
+  for (const outcome of ['pass', 'fail']) {
+    const latest = {schema:'backbar.evidence/1', topic:'drill', outcome,
+      observed_at:'2026-12-09T12:00:00Z'};
+    for (const records of [[latest], [latest, prior], [prior, latest]]) {
+      assert.equal(drill(envelope({records}), now), '1 day');
+    }
+    for (const invalid of [{category:'other'}, {category:null}, {category:''},
+      {topic:'benchmark'}, {outcome:'unknown'}, {observed_at:'2027-01-01'},
+      {observed_at:'unknown'}, {schema:'unknown'}]) {
+      assert.equal(drill(envelope({records:[prior, {...latest, ...invalid}]}), now), '3 days');
+    }
+  }
+});

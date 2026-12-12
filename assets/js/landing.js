@@ -35,7 +35,8 @@
     // Last recovery drill means the last recorded attempt, not a claim it passed.
     const served = Date.parse(answer.served_at);
     const dates = answer.data.records.filter(r => r && r.schema === 'backbar.evidence/1' &&
-      r.topic === 'drill' && r.category === 'recovery' && ['pass', 'fail'].includes(r.outcome))
+      r.topic === 'drill' && (r.category === undefined || r.category === 'recovery') &&
+      ['pass', 'fail'].includes(r.outcome))
       .map(r => Date.parse(r.observed_at)).filter(d => Number.isFinite(d) && d <= served);
     if (!dates.length) return MISSING;
     const days = Math.floor((served - Math.max(...dates)) / 86400000);
