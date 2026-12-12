@@ -11,8 +11,8 @@ body{margin:0} a{color:#0B1220} a:hover{color:#5C4A0E}
 .wf-nav{display:flex;flex-wrap:wrap;align-items:center;gap:28px;font-size:16px}
 .wf-header-source{color:#E8EEF5;text-decoration:none;border:1px solid #2C3C5A;border-radius:6px;padding:10px 16px}
 .wf-hero{max-width:1200px;margin:0 auto;padding:72px 32px 88px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:56px;align-items:center}
-.wf-hero-copy{display:flex;flex-direction:column;gap:24px}
-.wf-hero-title{margin:0;font-family:'Figtree',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.01em;text-wrap:balance}
+.wf-hero-copy{container-type:inline-size;display:flex;flex-direction:column;gap:24px}
+.wf-hero-title{margin:0;font-family:'Figtree',sans-serif;font-weight:700;font-size:4.5rem;font-size:min(4.5rem,24cqi);line-height:1.0;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
 .wf-hero-intro{margin:0;font-size:20px;color:#B9C4D2;max-width:520px}
 .wf-hero-actions{display:flex;flex-wrap:wrap;gap:12px}
 .wf-primary-action{background:#F2D14B;color:#0B1220;text-decoration:none;font-weight:600;border-radius:6px;padding:14px 22px}
