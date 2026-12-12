@@ -97,3 +97,7 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:5px}.wf-value{over
   #live-panel .wf-metric-label{block-size:41px}
   #live-panel .wf-value{block-size:88px}
 }
+@media(max-width:359px){
+  #live-panel,#live-fallback{padding-inline:10px}
+  #live-panel .wf-live-grid>div{padding-inline:8px}
+}
