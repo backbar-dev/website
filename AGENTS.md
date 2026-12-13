@@ -1,5 +1,7 @@
 # Rules for working on this site
 
+Use the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for shared practices. If available, run `backbar guide site`. Follow this repository’s checks and release rules.
+
 This site is built with Block and served by its Backbar server and served beside other
 sites and apps, some of which hold staff and patient information. A few
 rules are not negotiable. CI enforces each of them; this file explains them
@@ -19,7 +21,7 @@ and say what you expect to see. For example, a reader using a phone can
 open the menu, find the contact page and read the whole address. Use the
 author's acceptance criteria where they have supplied them.
 
-The [Backbar charter](https://github.com/uppertoe/vps-base-template/blob/main/docs/charter.md) sets out the principles that every change keeps, and says which changes an agent decides alone, which need an independent review and which need the owner's approval.
+The Backbar charter in Machine’s `docs/charter.md` sets out the principles that every change keeps, and says which changes an agent decides alone, which need an independent review and which need the owner's approval.
 
 ## This landing page
 
@@ -201,7 +203,7 @@ the answer into `site.yaml`; then run `make access`.
    what is the pack's name and which repository holds it?" Set `brand` to
    the pack's `name` and the Go `module` that holds it, such as
    `name: acme` and `module: github.com/your-org/site-brand`. Without one,
-   keep `name: neutral` and `module: github.com/uppertoe/vps-site-brands`.
+   keep `name: neutral` and the Label module pinned by this site.
    Then run `make access` and `make brands`, and commit `go.mod`, `go.sum`,
    `hugo.toml` and `_vendor/`. If `make brands` cannot read a private pack
    repository, ask the author to run `gh auth setup-git` and try again.
