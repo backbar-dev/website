@@ -60,7 +60,10 @@ change or wildcard CORS is required. This allows that origin on the public
 API only and never allows credentials.
 
 The page accepts only fresh API snapshots. It displays measured p95 in ms,
-available memory in MiB and declared apps running, never the container count.
+available memory in MiB and a running count. When Monitor sets
+`application_roles_used` to true, the count covers applications. False
+means it covers named services, including infrastructure. Without a boolean
+the page withholds the count. It never substitutes the container total.
 The p95 measurement belongs to the collector's recorded window, not an
 instantaneous request; its source, timestamp and window are available on the
 value's title. Last restore drill means the latest recorded recovery attempt,

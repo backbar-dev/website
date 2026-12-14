@@ -27,7 +27,9 @@
     return {
       latency: measurement(d.latency_p95_ms, 'ms') ? Math.round(d.latency_p95_ms.value) + ' ms' : MISSING,
       memory: measurement(d.memory_available_mib, 'MiB') ? Math.round(d.memory_available_mib.value) + ' MiB' : MISSING,
-      apps: measurement(d.apps_running, 'apps', true) ? String(d.apps_running.value) : MISSING
+      // Older collectors counted named groups without declaring the basis.
+      apps: typeof d.application_roles_used === 'boolean' && measurement(d.apps_running, 'apps', true)
+        ? String(d.apps_running.value) : MISSING
     };
   }
   function drill(answer, now) {
@@ -51,7 +53,9 @@
     // Requests can straddle a collector snapshot rollover. Every displayed
     // measurement must expire with its own evidence, even if refreshes fail.
     if (values.drill !== MISSING) expiresAt = Math.min(expiresAt, deadline(recordsAnswer));
-    return { values, expiresAt };
+    const appsLabel = summaryAnswer.data.application_roles_used === false
+      ? 'Named services running' : 'Apps running';
+    return { values, appsLabel, expiresAt };
   }
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { fresh, summary, drill, display };
@@ -82,6 +86,7 @@
       const state = display(s, r, Date.now());
       if (!state) { hide(); return; }
       const values = state.values;
+      panel.querySelector('[data-count="label"]').textContent = state.appsLabel;
       for (const [name, value] of Object.entries(values)) {
         const el = panel.querySelector('[data-metric="' + name + '"]');
         el.textContent = value;
@@ -91,7 +96,7 @@
       for (const [name, key] of [['latency','latency_p95_ms'],['memory','memory_available_mib'],['apps','apps_running']]) {
         const m = s.data[key];
         const el = panel.querySelector('[data-metric="' + name + '"]');
-        el.title = m && m.measured_at ? m.source + ' · ' + m.measured_at + (m.window_seconds ? ' · ' + m.window_seconds + ' s window' : '') : '';
+        el.title = values[name] !== MISSING && m && m.measured_at ? m.source + ' · ' + m.measured_at + (m.window_seconds ? ' · ' + m.window_seconds + ' s window' : '') : '';
       }
       panel.hidden = false;
       fallback.hidden = true;
