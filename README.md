@@ -1,7 +1,7 @@
 # Backbar
 
 The interim public landing page for `backbar.run`, built with
-[Block](https://github.com/uppertoe/vps-static-site-template). The owner's
+[Block](https://github.com/backbar-dev/block). The owner's
 Waveform copy and design are isolated from the unfinished full website,
 which remains in `draft-content/` and `draft-site.yaml`.
 

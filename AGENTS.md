@@ -19,7 +19,7 @@ and say what you expect to see. For example, a reader using a phone can
 open the menu, find the contact page and read the whole address. Use the
 author's acceptance criteria where they have supplied them.
 
-The [Backbar charter](https://github.com/uppertoe/vps-base-template/blob/main/docs/charter.md) sets out the principles that every change keeps, and says which changes an agent decides alone, which need an independent review and which need the owner's approval.
+The [Backbar charter](https://github.com/backbar-dev/machine/blob/main/docs/charter.md) sets out the principles that every change keeps, and says which changes an agent decides alone, which need an independent review and which need the owner's approval.
 
 ## This landing page
 
@@ -207,7 +207,7 @@ the answer into `site.yaml`; then run `make access`.
    repository, ask the author to run `gh auth setup-git` and try again.
    Never copy an organisation's logo or colours into this repository; a new
    pack belongs in a repository of its own, as `CONTRACT.md` in
-   vps-site-brands describes.
+   Label describes.
 2. **Saving pages for offline use.** "Should a phone or computer that has
    opened a page keep a copy, so that the page still opens without a
    connection?" The default is yes (`offline: true`). A page that needs
