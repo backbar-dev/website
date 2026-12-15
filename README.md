@@ -1,5 +1,7 @@
 # Backbar
 
+Read the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for the shared workflow. With [Induction](https://github.com/backbar-dev/cli) installed, run `backbar guide site` and `backbar guide engineering`.
+
 The interim public landing page for `backbar.run`, built with
 [Block](https://github.com/backbar-dev/block). The owner's
 Waveform copy and design are isolated from the unfinished full website,
