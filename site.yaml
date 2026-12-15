@@ -19,4 +19,4 @@ recently_viewed: false
 # it does not adopt an unmerged Label contract.
 brand:
   name: neutral
-  module: github.com/uppertoe/vps-site-brands
+  module: github.com/backbar-dev/label

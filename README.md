@@ -1,7 +1,9 @@
 # Backbar
 
+Read the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for the shared workflow. With [Induction](https://github.com/backbar-dev/cli) installed, run `backbar guide site` and `backbar guide engineering`.
+
 The interim public landing page for `backbar.run`, built with
-Block. The owner's
+[Block](https://github.com/backbar-dev/block). The owner's
 Waveform copy and design are isolated from the unfinished full website,
 which remains in `draft-content/` and `draft-site.yaml`.
 
@@ -24,5 +26,3 @@ the owner's public go/no-go decision.
 The older `e2e/` harness and `assets/js/backbar.js` belong to the unfinished
 Handbook, not the landing adapter. Their source is retained for future work;
 use the landing checks described above for this page.
-
-Read the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for the shared workflow. With [Induction](https://github.com/backbar-dev/cli) installed, run `backbar guide site` and `backbar guide engineering`.
