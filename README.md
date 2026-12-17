@@ -1,12 +1,11 @@
 # Backbar
 
-Read the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for the shared workflow. With [Induction](https://github.com/backbar-dev/cli) installed, run `backbar guide site` and `backbar guide engineering`.
-
 The interim public landing page for `backbar.run`, built with
 [Block](https://github.com/backbar-dev/block). The owner's
 Waveform copy and design are isolated from the unfinished full website,
 which remains in `draft-content/` and `draft-site.yaml`.
 
+See [AGENTS.md](AGENTS.md) for the site rules.
 Read [the landing guide](docs/LANDING.md) for font sources, live evidence,
 build commands and temporary delivery. [The build trial](docs/LANDING-TRIAL.md)
 records the engineering loop, difficulties and proposed reusable fixes.
