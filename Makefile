@@ -40,8 +40,11 @@ snippet:
 ## brands: copy the brand pack's module, and Label, into _vendor/,
 ## after a change to site.yaml's brand or to go.mod. Needs Go and the
 ## network, and a private pack's repository needs Git's GitHub sign-in.
+# The landing page disables the Handbook modules in production.
+# Resolve the full set of inputs when updating the vendored copy.
 brands: access
-	@mods="$$($(PYTHON) scripts/site.py brand-modules)" || exit 1; \
+	@export HUGO_ENVIRONMENT=development; \
+	mods="$$($(PYTHON) scripts/site.py brand-modules)" || exit 1; \
 	$(HUGO) mod get $$mods && $(HUGO) mod tidy && $(HUGO) mod vendor || { \
 	  echo "make brands could not fetch $$mods. If the pack's repository is private, run gh auth setup-git so that Git can read it with your GitHub sign-in, then run make brands again." >&2; exit 1; }
 
