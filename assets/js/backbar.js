@@ -90,10 +90,15 @@
     strip.dataset.state = state;
   }
 
+  // A recent snapshot can still carry a failure for the newest collection.
+  function usableData(ans) {
+    return ans && ans.snapshot && !ans.snapshot.problem ? ans.data : null;
+  }
+
   function showSummary(strip, ans) {
     var snap = ans && ans.snapshot;
     var fresh = snap && snap.freshness;
-    var d = ans && ans.data;
+    var d = usableData(ans);
     if (!fresh || fresh.state === 'unavailable' || !d) {
       setAllCells(strip, 'Not yet measured');
       setStatus(strip, 'Monitor has no evidence to show at the moment, so no figures are shown.', 'unavailable');
@@ -130,7 +135,8 @@
   function showAssurance(strip, ans) {
     var list = strip.querySelector('[data-assurance]');
     var empty = strip.querySelector('[data-assurance-empty]');
-    var suites = ans && ans.data && Array.isArray(ans.data.suites) ? ans.data.suites : null;
+    var d = usableData(ans);
+    var suites = d && Array.isArray(d.suites) ? d.suites : null;
     if (!suites || suites.length === 0) {
       list.hidden = true;
       empty.hidden = false;
@@ -175,7 +181,8 @@
   function fetchJSON(url) {
     var ctrl = new AbortController();
     var timer = setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS);
-    return fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache', signal: ctrl.signal, headers: { 'Accept': 'application/json' } })
+    // Monitor can change the verification warning without changing the ETag.
+    return fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: ctrl.signal, headers: { 'Accept': 'application/json' } })
       .then(function (r) {
         clearTimeout(timer);
         if (!r.ok) throw new Error('status ' + r.status);

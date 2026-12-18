@@ -7,6 +7,8 @@
   const LIMIT = 8000;
   function fresh(answer, now) {
     if (!answer || answer.schema !== 'backbar.monitor.api/1' || !answer.snapshot) return false;
+    // Monitor can retain a recent snapshot when its next verification fails.
+    if (answer.snapshot.problem) return false;
     const f = answer.snapshot.freshness;
     const at = f && Date.parse(f.generated_at);
     const served = Date.parse(answer.served_at);
