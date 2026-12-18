@@ -32,6 +32,16 @@ test('malformed summaries fall back while genuine missing measurements remain ex
  }
  assert.deepEqual(summary(envelope({}),now),{apps:'Not yet measured',memory:'Not yet measured',latency:'Not yet measured'});
 });
+test('a newer refused snapshot can leave data inside the freshness window',()=>{
+ const s=envelope({apps_running:metric(2,'apps')});
+ const r=envelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
+ assert.equal(display(s,r,now).values.drill,'1 day');
+ r.snapshot.problem='latest snapshot refused';
+ assert.equal(display(s,r,now).values.drill,'Not yet measured');
+ assert.equal(display(s,r,now).values.apps,'2');
+ s.snapshot.problem=r.snapshot.problem;
+ assert.equal(display(s,null,now),null);
+});
 test('split snapshots expire at the earlier displayed evidence deadline',()=>{
  const record={schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'};
  for (const [summaryAge,recordsAge] of [[10,80],[80,10]]) {
