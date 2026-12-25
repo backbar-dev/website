@@ -27,7 +27,9 @@ Compare the count row with `GET /admin`. Only administrators should be able to s
 
 With the local copy running, open `http://127.0.0.1:8080/dev/identity`. This form is available only in the development build.
 
-1. Use `alex@example.org` with the role `user`. Add a fictional crossing at `/notes`. Check that Alex cannot see the count at `/admin`.
+1. Use `alex@example.org` with the role `user`. Open `/notes`, enter a fictional crossing and choose **Save the note**. Check that Alex cannot see the count at `/admin`.
 2. Return to `/dev/identity` and use `jamie@example.org` with `user,admin`. Jamie should be able to read the crossing and see the count.
 
-If either result differs, give the app maker the role, page and result. When the club agrees on the list, give the names and roles to the person who manages sign-in. Repeat the checks on the installed app before anyone adds real records.
+If either result differs, give the app maker the role, page and result. If both checks pass, [restart Ferry log and find the same crossing](/start/creator/#after-a-restart).
+
+When the club agrees on the list, give the names and roles to the person who manages sign-in. Repeat the checks on the installed app before anyone adds real records.
