@@ -7,7 +7,10 @@ title: Backbar
 repo: backbar-dev/website
 branch: main
 access: public
-sections: []
+sections:
+  - path: start
+    access: public
+    reason: Public setup guidance for anyone preparing a Backbar server.
 cms: false
 patient_information: false
 # The single landing page fetches live data; it does not save an offline copy.

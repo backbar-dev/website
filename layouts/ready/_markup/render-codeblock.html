@@ -1,0 +1,3 @@
+{{- /* Keep a flag with its hyphens when a command wraps. */ -}}
+<pre tabindex="0"><code>{{ range findRE `\S+|\s+` .Inner }}{{ if in . "-" }}<span>{{ . }}</span>{{ else }}{{ . }}{{ end }}{{ end }}
+</code></pre>

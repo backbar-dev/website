@@ -1,4 +1,4 @@
-// Backbar: the live strip and the copy buttons.
+// Backbar: the live strip, copy buttons and setup guide.
 //
 // The live strip reads Monitor's public API from Monitor's own address
 // (data-monitor-origin), without credentials, and writes every value with
@@ -242,7 +242,45 @@
     });
   }
 
+  // Only the names of completed items are kept, for the lifetime of this tab.
+  function startGuide(guide) {
+    var print = guide.querySelector('.print');
+    print.hidden = false;
+    print.addEventListener('click', function () { window.print(); });
+
+    var key = 'backbar.prepare.1';
+    var inputs = guide.querySelectorAll('[data-item]');
+    var items = Array.from(guide.querySelectorAll('.contents input'), function (item) { return item.dataset.item; });
+    var output = guide.querySelector('output');
+    function render() {
+      var saved = (sessionStorage.getItem(key) || '').split(' ');
+      var checked = items.filter(function (name) { return saved.includes(name); });
+      output.value = checked.length + ' / ' + items.length;
+      output.setAttribute('aria-label', checked.length + ' of ' + items.length + ' items marked ready');
+      inputs.forEach(function (input) { input.checked = checked.includes(input.dataset.item); });
+    }
+    try {
+      sessionStorage.setItem(key, sessionStorage.getItem(key) || '');
+      render();
+    } catch (_) {
+      // The guide and print button also work when the browser blocks storage.
+      return;
+    }
+    inputs.forEach(function (input) {
+      input.addEventListener('change', function () {
+        var name = input.dataset.item;
+        inputs.forEach(function (other) { if (other.dataset.item === name) other.checked = input.checked; });
+        var selected = guide.querySelectorAll('.contents input:checked');
+        sessionStorage.setItem(key, Array.from(selected, function (item) { return item.dataset.item; }).join(' '));
+        render();
+      });
+    });
+    guide.querySelectorAll('.mark, .finish [hidden], .privacy, output').forEach(function (el) { el.hidden = false; });
+    window.addEventListener('pageshow', render);
+  }
+
   function start() {
+    document.querySelectorAll('body.prepare').forEach(startGuide);
     document.querySelectorAll('.bb-strip[data-monitor-origin]').forEach(startStrip);
     document.querySelectorAll('button.bb-copy[data-copy]').forEach(startCopy);
   }

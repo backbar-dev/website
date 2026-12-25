@@ -18,6 +18,8 @@ records the engineering loop, difficulties and proposed reusable fixes.
 | `make access` | Regenerates settings from `site.yaml`. |
 | `python3 scripts/landing-bundle.py /new/destination` | Packages a checked build for a reviewed server candidate. |
 
+The [server preparation guide](content/start/infrastructure/) lists what you need for setup. Open `/start/infrastructure/` in the site preview to try the checklist.
+
 The website repository does not deploy this interim bundle automatically.
 The server owner reviews and signs each server candidate. Keep noindex until
 the owner's public go/no-go decision.
