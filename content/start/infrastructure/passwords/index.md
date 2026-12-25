@@ -16,7 +16,9 @@ Open your password manager on a second device. If your organisation already has 
 
 In the vault, choose **New item** or **Add item** and create a secure note. Give it a name you’ll recognise, such as “Club server recovery key”.
 
-Setup creates the key. Save it when asked and check you can open the saved copy before you confirm. Backbar cannot replace a lost recovery key.
+When setup creates the key, save it in the note. Open the saved copy on your second device before you confirm. Backbar cannot replace a lost recovery key.
+
+If the terminal closes before you save the key, open the same server folder and repeat step 7 in `SETTING-UP.md` with the same answers. If setup asks whether you’ve saved the key, answer **No** to see the instructions again.
 
 ## Cost
 
