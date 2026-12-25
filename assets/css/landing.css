@@ -127,7 +127,7 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:5px}.wf-value{over
 .wf-section-heading{max-width:33em}
 .wf-card-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
 .wf-guides article,.wf-evidence-card,.wf-principle-card{padding:20px 0 0;background:none;border:none;border-radius:0;border-top:1px solid #b2c1d0;gap:7px}
-.wf-guides article svg{display:block;width:68px;margin-bottom:14px}
+.wf-guides article>svg{display:block;width:68px;margin-bottom:14px}
 .wf-guide-title,.wf-principle-title,.wf-evidence-title{font-size:1.45rem;letter-spacing:-.025em}
 .wf-principles{display:grid;grid-template-columns:1fr 2fr;gap:28px}
 .wf-principles .wf-card-grid{grid-template-columns:1fr;gap:22px}
@@ -152,7 +152,7 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:5px}.wf-value{over
 @media(max-width:540px){
 .wf-card-grid{grid-template-columns:1fr}
 .wf-guides article{display:grid;grid-template-columns:64px 1fr;gap:4px 16px}
-.wf-guides article svg{width:64px;grid-row:span 2}
+.wf-guides article>svg{width:64px;grid-row:span 2}
 .wf-guide-copy{grid-column:2}
 .wf-header-inner{gap:8px;padding-block:18px}
 .wf-header-source{font-size:.92rem}
@@ -192,4 +192,17 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:5px}.wf-value{over
 }
 @container (width >= 54rem){
 .wf-evidence .wf-card-grid{grid-template-columns:3fr 3fr 4.3fr}
+}
+
+/* Keep each illustration with the task it opens. */
+.wf-guides article{position:relative}
+.wf-guide-title{display:flex;align-items:center;gap:8px;width:fit-content;text-decoration:none;color:#154f98}
+.wf-guide-title svg{width:21px;height:21px;flex:none}
+.wf-guide-title::after{content:"";position:absolute;inset:0}
+.wf-guide-title:hover,.wf-guide-title:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.wf-guide-title:focus-visible{outline:none}
+.wf-guide-title:focus-visible::after{outline:3px solid currentColor;outline-offset:6px}
+@media(prefers-reduced-motion:no-preference){
+  .wf-guide-title svg{transition:transform .14s ease}
+  .wf-guide-title:hover svg{transform:translateX(3px)}
 }
