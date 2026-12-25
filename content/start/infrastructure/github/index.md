@@ -18,7 +18,11 @@ For a new server, open [Theatre](https://github.com/backbar-dev/theatre). Choose
 
 ## Copy the settings to your computer
 
-In Terminal, run `gh auth login`. Choose GitHub.com and follow the prompts. See [Theatre’s setup guide](https://github.com/backbar-dev/theatre/blob/main/SETTING-UP.md) for help. Replace `rowing-club/server` below with the owner and repository name on GitHub. Use the last part alone after `cd`.
+Run `gh auth login` in Terminal. Choose **GitHub.com**, then **SSH**. Let `gh` create a new SSH key. Give it a passphrase and save the passphrase in your password manager. Choose **Login with a web browser**.
+
+Run `gh auth status` to check you are signed in. For help, see [Theatre’s setup guide](https://github.com/backbar-dev/theatre/blob/main/SETTING-UP.md).
+
+Use your own `owner/repository` in place of `rowing-club/server`. After `cd` use just the repository name.
 
 ```
 gh repo clone rowing-club/server -- --recurse-submodules

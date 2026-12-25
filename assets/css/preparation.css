@@ -150,7 +150,7 @@ dt { font-weight:685 }
   .box, .contents li, .print { transition:background-color 130ms ease, border-color 130ms ease }
 }
 @media print {
-  @page { margin:16mm }
+  @page { margin:14mm 16mm }
   body { font-size:11pt; background:white }
   .width { width:auto }
   .top { background:white; border-bottom:1px solid #aebdce; margin-bottom:18px }
@@ -178,6 +178,7 @@ dt { font-weight:685 }
   .mark { width:26px }
   .contents a svg { display:none }
   .guide { line-height:1.35 }
+  .body,.lede { max-width:none }
   .body { margin-top:12px; padding-top:12px }
   .body h2 { margin:14px 0 5px }
   .body li+li { margin-top:3px }
