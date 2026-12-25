@@ -1,0 +1,36 @@
+{{- $css := resources.Get "css/preparation.css" | resources.ExecuteAsTemplate "css/preparation.css" . | minify | fingerprint -}}
+<!doctype html>
+<html lang="{{ .Site.Language.Lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>{{ .Title }} · {{ .Site.Title }}</title>
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+</head>
+<body class="prepare practical">
+<a class="jump" href="#reading">Skip to the guide</a>
+{{ partial "start-header" . }}
+<div class="width task">
+  <main id="reading" tabindex="-1">
+    <div class="task-intro">
+      <div>
+        <p class="task-role">{{ .Params.role }}</p>
+        <h1>{{ .Title }}</h1>
+      </div>
+      {{ partial (printf "landing/%s.html" .File.ContentBaseName) . }}
+    </div>
+    <p class="lede">{{ .Params.intro }}</p>
+    <div class="body">{{ .Content }}</div>
+    {{ with .Params.follow }}{{ with site.GetPage . }}
+      <div class="next"><a href="{{ .RelPermalink }}">{{ .Title }}{{ partial "prepare-icon" "arrow" }}</a></div>
+    {{ end }}{{ end }}
+  </main>
+  <aside aria-label="In this guide">
+    <h2>In this guide</h2>
+    {{ .TableOfContents }}
+  </aside>
+</div>
+</body>
+</html>

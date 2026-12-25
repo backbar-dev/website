@@ -1,0 +1,12 @@
+<header class="top">
+  <div class="width line">
+    <a href="/" class="brand" aria-label="Backbar home">
+      <svg width="43" height="27" viewBox="0 0 132 80" aria-hidden="true"><path d="M4 66 H26 L33 30 C35 20 41 16 53 15 L99 10 L105 57 C106 63 109 66 116 66 H128" fill="none" stroke="#F2D14B" stroke-width="9"/></svg>
+      backbar
+    </a>
+    <div class="job-links">
+      <a href="/#guides" class="job-home">{{ partial "prepare-icon" "left" }}All guides</a>
+      {{ if ne .Type "practical" }}<button type="button" class="print" hidden>{{ partial "prepare-icon" "print" }}<span>Print</span></button>{{ end }}
+    </div>
+  </div>
+</header>

@@ -1,10 +1,11 @@
 # The interim landing page
 
 This is a Block build of the owner's Waveform design, approved on 10 December
-2026. It serves one public page at `https://backbar.run/` and remains noindex
-until the owner approves indexing. The copy follows the refreshed supplied
-page, with only the brief's substitutions for links, unavailable measurements
-and the unopened demonstration.
+2026. The homepage and the public guides under `/start/` remain noindex
+until the owner approves indexing. The four jobs link to preparation for a
+server, access decisions, a local Gas project and checks after deployment.
+The examples use fictional people and records. The role guides work without
+scripts. The server checklist can remember ticks in the current tab.
 
 Figtree supplies headings, figures and the wordmark. Atkinson Hyperlegible
 Next supplies body text, and Source Sans 3 supplies the sailing-club frame.
