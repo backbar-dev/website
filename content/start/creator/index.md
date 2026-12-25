@@ -41,11 +41,22 @@ In `internal/web/templates/home.html` replace the text that starts “Replace th
 
     make run
 
-Open `http://127.0.0.1:8080/` in your browser. You should see **Ferry log** and the sentence you wrote. Now [try the two crew roles](/start/organisation/). To see another edit, stop the app with **Ctrl+C**, run `make run` again and refresh the page.
+Open `http://127.0.0.1:8080/` in your browser. You should see **Ferry log** and the sentence you wrote. [Save a crossing as Alex and check it as Jamie](/start/organisation/#a-trial-on-your-computer).
+
+## After a restart
+
+Stop the app with **Ctrl+C**. In the same folder, run `make run` again. Open `http://127.0.0.1:8080/notes`. If you need to sign in again, enter Jamie’s details at `/dev/identity` and return to `/notes`.
+
+Check that the crossing appears once. The local copy keeps its notes in `data/dev.db`. If the crossing is missing, check which folder you started the app from before you add another note.
 
 ## A container for the club
 
-Stop the app and run `make test`. With Docker running, use `make image` to build a local image called `ferry-log`. The trial uses a placeholder registry address. Keep it and the trial data on your computer.
+Stop the app. Run the tests and compare the edited app with the setup commit you saved earlier.
+
+    make test
+    go run github.com/backbar-dev/circuit/cmd/kitcompat -base "$BASE" .
+
+When both checks pass, start Docker and run `make image` to build a local image called `ferry-log`. The trial uses a placeholder registry address. Keep it and the trial data on your computer.
 
 For a real installation, follow **Deploying** in the new `README.md`. Set up a fresh copy for your repository. Bring across the features, tests and design decisions you want to keep. Check the data class with the club before recording anything about real people.
 
@@ -53,6 +64,6 @@ Once the build on `main` has published the image, follow `docs/DEPLOYING.md`. Gi
 
 ## Other starting points
 
-**An existing app.** You can keep a container written in another language. Use [Machine’s app guide](https://github.com/backbar-dev/machine/blob/main/docs/04-server-repo.md) if it supplies `backbar.yaml`. For an image on its own, [prepare a handover file](https://github.com/backbar-dev/machine/blob/main/docs/adding-an-existing-image.md).
+**An existing app.** You can keep a container written in another language. Use [Machine’s guide to installing a declared app](https://github.com/backbar-dev/machine/blob/main/docs/04-server-repo.md#an-app-declared-in-backbaryaml) if it supplies `backbar.yaml`. For an image on its own, [prepare a handover file](https://github.com/backbar-dev/machine/blob/main/docs/adding-an-existing-image.md).
 
-**Another host.** Follow `docs/STANDALONE.md` in the publishing repository. The app and its SQLite records can move together. The new operator provides storage, backups and HTTPS. The standalone example uses Authelia for sign-in. Check who can reopen the records before turning off the original copy.
+**Another host.** Follow `docs/STANDALONE.md` in the publishing repository. The app and its SQLite records can move together. The new operator provides storage, backups and HTTPS. The standalone example uses Authelia for sign-in. Follow [the checks for moving the log](/start/operate/#a-move-to-another-host) before the crew starts work on the new host.

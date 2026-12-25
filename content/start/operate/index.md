@@ -35,3 +35,9 @@ If a copy is missing or overdue, or you cannot confirm a recent backup, ask the 
 Keep the current image digest and a test record. Hold the release if the previous version cannot read and write the updated data.
 
 After deployment, repeat the checks and reopen the record. If the app is unhealthy, check which version is running. Account for saves made during the update before restoring a backup.
+
+## A move to another host
+
+If the club moves Ferry log off Backbar, follow [the Gas instructions for moving the data](https://github.com/backbar-dev/gas/blob/main/docs/STANDALONE.md#bringing-the-data-from-the-platform). Pause edits. Compare the last crossing in the original database with the copy you plan to restore. If the note number or UTC time differs, stop and check the next snapshot.
+
+After the move, open the note on the new host. Keep edits paused until you’ve checked the last save and who can read it. Resume work on the new host only.
