@@ -1,0 +1,35 @@
+<article>
+  <div class="opening">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p class="lede">Decide what you’ll store and which domain to use before you pay for a server. For a first installation, have your AWS profile, region and email service ready.</p>
+      <a class="phone-list" href="#list">What to have ready {{ partial "prepare-icon" "arrow" }}</a>
+    </div>
+    {{ partial "prepare-network" . }}
+  </div>
+  <div class="decision">
+    <div class="index" aria-hidden="true">01</div>
+    <div>
+      <h2>The information you’ll keep</h2>
+      <p>Choose the most sensitive information any of your apps will hold. This affects where you can keep the server and its backups.</p>
+      <dl>
+        <div><dt>Public</dt><dd>Nothing that identifies a person.</dd></div>
+        <div><dt>Personal</dt><dd>Names, email addresses or rosters.</dd></div>
+        <div><dt>Health</dt><dd>Health information that identifies a person.</dd></div>
+      </dl>
+      <a href="/start/infrastructure/server/" class="related">Choosing a location and disk {{ partial "prepare-icon" "arrow" }}</a>
+    </div>
+  </div>
+  <div class="decision">
+    <div class="index" aria-hidden="true">02</div>
+    <div>
+      <h2>The address people will use</h2>
+      <p>Pick a domain you control. Each app gets its own name in front of it.</p>
+      <figure class="address">
+        <code><span>roster</span>.club.example.org</code>
+        <figcaption><span>App name</span><span>Your domain</span></figcaption>
+      </figure>
+      <a href="/start/infrastructure/domain/" class="related">Finding your DNS settings {{ partial "prepare-icon" "arrow" }}</a>
+    </div>
+  </div>
+</article>

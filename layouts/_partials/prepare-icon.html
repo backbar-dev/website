@@ -1,0 +1,16 @@
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{{- if eq . "tick" -}}<path d="m5 12 4.5 4.5L19 7"/>
+{{- else if eq . "print" -}}<path d="M6.5 8V3h11v5M6.5 17H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2.5M6.5 14h11v7h-11zM16.5 11h1"/>
+{{- else if eq . "arrow" -}}<path d="M4 12h15m-6-6 6 6-6 6"/>
+{{- else if eq . "left" -}}<path d="M20 12H5m6-6-6 6 6 6"/>
+{{- else if eq . "chevron" -}}<path d="m9 5 7 7-7 7"/>
+{{- else if eq . "computer" -}}<rect x="3.6" y="4" width="16.8" height="13" rx="1.5"/><path d="M1.5 20h21M7 8l2.5 2.5L7 13m5 0h4"/>
+{{- else if eq . "passwords" -}}<path d="M14.3 13.7a5.5 5.5 0 1 0-4-4L2.5 17.5v4h4v-3h3V16h2.5z"/><circle cx="16.5" cy="7.5" r=".8"/>
+{{- else if eq . "github" -}}<circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="19" r="2.5"/><path d="M6 7.5v9M18 8.5v1a4.5 4.5 0 0 1-4.5 4.5H10a4 4 0 0 0-4 3"/>
+{{- else if eq . "server" -}}<rect x="2.5" y="3.5" width="19" height="7" rx="1.8"/><rect x="2.5" y="13.5" width="19" height="7" rx="1.8"/><path d="M6 7h.3m3.5 0h.3M6 17h.3m3.5 0h.3"/>
+{{- else if eq . "domain" -}}<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/>
+{{- else if eq . "aws" -}}<path d="M7 18.4a5 5 0 1 1 .4-10A6.4 6.4 0 0 1 20 10a4.25 4.25 0 0 1-1.7 8.4z"/>
+{{- else if eq . "email" -}}<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M3 6l9 7 9-7"/>
+{{- else if eq . "alerts" -}}<path d="M4 17h16c-2.2-2.3-2.4-4.4-2.4-7.7a5.6 5.6 0 0 0-11.2 0C6.4 13 6 15 4 17zm5.5 3a3 3 0 0 0 5 0M12 3.6V2"/>
+{{- else if eq . "verification" -}}<path d="M12 2l8 3v6c0 5-3 8.5-8 11-5-2.5-8-6-8-11V5zM8 11.9l2.7 2.7L16 9"/>
+{{- end -}}</svg>

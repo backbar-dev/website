@@ -1,0 +1,84 @@
+{{- $book := .CurrentSection -}}
+{{- $chapters := $book.RegularPages.ByWeight -}}
+{{- $here := . -}}
+{{- $css := resources.Get "css/preparation.css" | resources.ExecuteAsTemplate "css/preparation.css" . | minify | fingerprint -}}
+{{- $js := resources.Get "js/backbar.js" | minify | fingerprint -}}
+<!doctype html>
+<html lang="{{ .Site.Language.Lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>{{ .Title }} · {{ .Site.Title }}</title>
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  <script src="{{ $js.RelPermalink }}" defer></script>
+</head>
+<body class="prepare {{ if .IsSection }}overview{{ else }}guide{{ end }}">
+<a class="jump" href="#reading">Skip to the guide</a>
+<header class="top">
+  <div class="width line">
+    <a href="/" class="brand" aria-label="Backbar home">
+      <svg width="43" height="27" viewBox="0 0 132 80" aria-hidden="true"><path d="M4 66 H26 L33 30 C35 20 41 16 53 15 L99 10 L105 57 C106 63 109 66 116 66 H128" fill="none" stroke="#F2D14B" stroke-width="9"/></svg>
+      backbar
+    </a>
+    <span class="section-label">Server setup</span>
+    <button type="button" class="print" hidden>{{ partial "prepare-icon" "print" }}<span>Print</span></button>
+  </div>
+</header>
+<div class="width grid">
+  <nav class="contents" aria-label="Preparation list" id="list">
+    <div class="title-row">
+      <h2>What to have ready</h2>
+      <output hidden aria-live="polite"></output>
+    </div>
+    <ol>
+      {{- range $chapters -}}
+      {{ $name := .File.ContentBaseName }}
+      <li {{ if eq $here . }}class="selected"{{ end }}>
+        <label class="mark" hidden>
+          <input type="checkbox" data-item="{{ $name }}" aria-label="{{ .Params.short }} ready">
+          <span class="box">{{ partial "prepare-icon" "tick" }}</span>
+        </label>
+        <a href="{{ .RelPermalink }}" {{ if eq $here . }}aria-current="page"{{ end }}>
+          <span>{{ .Params.short }}<span class="print-copy"> · {{ .Params.caption }}</span>{{ if ne .Params.requirement "Required" }}<small>{{ .Params.requirement }}</small>{{ end }}</span>
+          {{ partial "prepare-icon" "chevron" }}
+        </a>
+      </li>
+      {{- end -}}
+    </ol>
+    <p class="privacy" hidden>Ticks stay in this tab until you close it.</p>
+  </nav>
+  <main id="reading" tabindex="-1">
+    {{ if .IsSection }}
+      {{ partial "prepare-start" . }}
+    {{ else }}
+      <div class="backline">
+        <a href="{{ $book.RelPermalink }}#list" class="back">{{ partial "prepare-icon" "left" }}Back to the list</a>
+        <span>{{ printf "%02d" .Weight }} / {{ printf "%02d" (len $chapters) }}</span>
+      </div>
+      <article>
+        <div class="heading"><span class="badge">{{ partial "prepare-icon" .File.ContentBaseName }}</span>
+          <h1>{{ .Title }}</h1></div>
+        <p class="lede">{{ .Params.intro }}</p>
+        <div class="body">{{ .Content }}</div>
+        <div class="finish">
+          <label><input type="checkbox" data-item="{{ .File.ContentBaseName }}" aria-label="{{ .Params.short }} ready" hidden>
+          <span class="box" hidden>{{ partial "prepare-icon" "tick" }}</span>
+          <span><strong>Ready when</strong>{{ .Params.ready }}</span></label>
+        </div>
+      </article>
+      <nav class="next" aria-label="Next page">
+      {{- if lt .Weight (len $chapters) -}}
+        {{- with index $chapters .Weight -}}
+          <a href="{{ .RelPermalink }}">Next &nbsp;·&nbsp; {{ .Params.short }} {{ partial "prepare-icon" "arrow" }}</a>
+        {{- end -}}
+      {{- else -}}
+        <a href="{{ $book.RelPermalink }}#list">Return to the list {{ partial "prepare-icon" "arrow" }}</a>
+      {{- end -}}
+      </nav>
+    {{ end }}
+  </main>
+</div>
+</body>
+</html>

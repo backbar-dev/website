@@ -6,5 +6,12 @@
   "offline": false,
   "offline_days": 30,
   "recently_viewed": false,
-  "sections": []
+  "sections": [
+    {
+      "path": "start",
+      "access": "public",
+      "offline": false,
+      "colour": 0
+    }
+  ]
 }
