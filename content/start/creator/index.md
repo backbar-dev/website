@@ -37,7 +37,7 @@ Read `AGENTS.md`. Save the setup commit as the starting point for your first cha
 
     BASE=$(git rev-parse HEAD)
 
-In `internal/web/templates/home.html` replace the text that starts “Replace this page” with “Record the crossing for the next crew.” Keep the paragraph tags. Then start the app.
+Open `internal/web/templates/home.html`. In the first paragraph below `</h1>`, replace the text with “Record the crossing for the next crew.” Keep the paragraph tags. Save the file and start the app.
 
     make run
 
