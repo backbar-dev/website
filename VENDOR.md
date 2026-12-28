@@ -83,3 +83,13 @@ No font or image is downloaded by the build or browser.
 | `static/fonts/waveform/OFL-atkinson-hyperlegible-next.txt` | `474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955` |
 | `static/fonts/waveform/OFL-figtree.txt` | `ee23e6c84000126692e112ff067b456470493349f993ceaa8b4d3766dd6fad5d` |
 | `static/fonts/waveform/OFL-source-sans-3.txt` | `18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3` |
+
+## South Bay
+
+The demonstration uses the [club’s racing illustration and signal flags](https://github.com/backbar-dev/southbay-site/tree/2035e6d9088222d3c5bcf5491a4bae8667817151).
+The 1320 px WebP is copied unchanged from the public club export and the flags
+are inline in the landing partial. Both sites share the MIT licence and
+copyright holder. No request to the club is needed to draw the page.
+
+`assets/images/waveform/under-sail.webp` has SHA-256
+`ac74b2b95484bd1229d591df994bcde7d1628f1666dd71e886042bbf2254fd57`.
