@@ -115,54 +115,39 @@
   </div>
   <div class="wf-demo">
     <div class="wf-demo-copy">
-      <div class="wf-demo-eyebrow">The demonstration</div>
-      <h2 class="wf-demo-title">Inside South Bay Sailing Club</h2>
-      <p class="wf-demo-intro">South Bay is a fictional club. Read the news and racing programme without signing in.</p>
+      <div class="wf-demo-eyebrow">
+        <svg width="78" height="20" viewBox="0 0 78 20" aria-hidden="true" focusable="false">
+          <path d="M1 1h20v18H1z" fill="#fff" stroke="#193852" stroke-width="1.2"/>
+          <path fill="#143858" d="M6 5h10v10H6z"/>
+          <path fill="#c43a20" d="M28 .5h22L42 10l8 9.5H28z"/>
+          <path fill="#fff" d="M56 1h21v18H56z"/>
+          <path fill="#103656" d="M56 .5h21v4H56zm0 15h21v4H56z"/>
+          <path fill="#c43a20" d="M56 8h21v4H56z"/>
+        </svg>
+        Live demonstration
+      </div>
+      <h2 id="south-bay" class="wf-demo-title">South Bay Sailing Club</h2>
+      <p class="wf-demo-intro">South Bay is a fictional club. Choose a dinghy in Register, then plan a sail with it in Bookings.</p>
       <p class="wf-demo-notice"><a href="https://southbay.backbar.run/">Explore South <span class="wf-tail">Bay<svg class="wf-arrow" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5l9-9m-8 0h8v8"/></svg></span></a></p>
     </div>
-    <div class="wf-demo-frame">
-      <div class="wf-demo-chrome">
-        <span class="wf-demo-dot">
-      </span>
-      <span class="wf-demo-dot">
-    </span>
-    <span class="wf-demo-address">southbay.backbar.run</span>
+    {{ $sail := resources.Get "images/waveform/under-sail.webp" | fingerprint }}
+    <img class="wf-demo-sail" src="{{ $sail.RelPermalink }}" width="1320" height="563" loading="lazy" alt="A red-sailed dinghy rounds Brannock Point.">
+    <nav class="wf-demo-tasks" aria-labelledby="south-bay">
+      <a href="https://register.demo.backbar.run/assets?q=two-person" rel="noreferrer">
+        <span>Register</span>Find a dinghy
+      </a>
+      <a href="https://bookings.demo.backbar.run/bookings" rel="noreferrer">
+        <span>Bookings</span>Plan a sail
+      </a>
+      <a href="https://southbay.backbar.run/handbook/booking-club-boats/">
+        <span>Front desk</span>Check your gear
+      </a>
+      <a href="https://requests.demo.backbar.run/requests" rel="noreferrer">
+        <span>Requests</span>Ask the club
+      </a>
+    </nav>
+    <p class="wf-demo-note">Everyone can see what you enter. Use fictional details only. The demo resets every 12 hours.</p>
   </div>
-  <div class="wf-demo-banner">
-    <svg width="30" height="30" viewbox="0 0 30 30" aria-hidden="true">
-      <path d="M15 3 L15 23 L5 23 Z" fill="#F2C230">
-    </path>
-    <path d="M17 7 L17 23 L25 23 Z" fill="#FFFFFF">
-  </path>
-  <path d="M3 26 H27" stroke="#FFFFFF" stroke-width="2">
-</path>
-</svg>
-<span class="wf-demo-brand">South Bay Sailing Club</span>
-</div>
-<div class="wf-demo-content">
-  <div class="wf-demo-greeting">Good morning, Sam.</div>
-  <div class="wf-live-grid">
-    <div class="wf-demo-card">
-      <div class="wf-demo-card-title">Bookings</div>
-      <div class="wf-demo-card-detail">Lasers on Saturday</div>
-    </div>
-    <div class="wf-demo-card">
-      <div class="wf-demo-card-title">Requests</div>
-      <div class="wf-demo-card-detail">Two awaiting you</div>
-    </div>
-    <div class="wf-demo-card">
-      <div class="wf-demo-card-title">Register</div>
-      <div class="wf-demo-card-detail">Life jackets on loan</div>
-    </div>
-    <div class="wf-demo-card">
-      <div class="wf-demo-card-title">Handbook</div>
-      <div class="wf-demo-card-detail">Racing rules, 2027</div>
-    </div>
-  </div>
-</div>
-<div class="wf-demo-caption">Example member view · Sailcloth</div>
-</div>
-</div>
 <div class="wf-evidence">
   <div class="wf-evidence-inner">
     <div class="wf-section-heading">
