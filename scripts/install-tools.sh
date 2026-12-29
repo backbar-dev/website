@@ -4,10 +4,8 @@
 #
 #   scripts/install-tools.sh <directory>
 #
-# Hugo's version is in .hugo-version and must match the Hugo the server's
-# orchestrator runs (the first line of hugo-orchestrate's
-# deploy/hugo-manifest.txt). To move to a new version, change .hugo-version
-# and the checksum below together; VENDOR.md describes the steps.
+# Keep .hugo-version, mise.toml and the Linux archive checksum together.
+# VENDOR.md explains how to update the site build.
 set -euo pipefail
 
 dest="${1:?usage: install-tools.sh <directory>}"
