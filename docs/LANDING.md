@@ -20,7 +20,7 @@ landing has its own home layout, partial, stylesheet and API adapter.
 
 ## Build and delivery
 
-Use the extended Hugo version in `.hugo-version`, Python 3 with PyYAML and
+Use the Hugo version in `.hugo-version`, Python 3 with PyYAML and
 Node.js 18 or newer. The JavaScript tests use Node's built-in test runner;
 there are no npm packages. Run:
 
