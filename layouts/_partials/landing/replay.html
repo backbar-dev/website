@@ -1,0 +1,61 @@
+{{/* Case B. Times are offsets from the recorded start, in milliseconds.
+     The summaries are readable in order with scripting turned off. */}}
+<article class="replay" aria-labelledby="trial-title" data-replay>
+  <div class="replay-top">
+    <h2 id="trial-title">{{ .title }}</h2>
+    <span>Recorded trial · {{ .date }}</span>
+  </div>
+  <div class="player">
+    <div class="route" aria-hidden="true">
+      <svg viewBox="0 0 400 180" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <g class="visitor">
+          <rect x="8" y="52" width="96" height="72" rx="9"/>
+          <path d="M9 70h94M20 61h2m7 0h2m7 0h2"/>
+          <path class="page-copy" d="M25 85h61m-61 12h43m-43 12h29"/>
+          <path class="page-error" d="m46 87 20 20m0-20-20 20" stroke-width="5"/>
+          <text x="56" y="151">Visitor</text>
+        </g>
+        <g class="version old">
+          <path class="line" d="M105 89h35c48 0 25-46 76-46h24m-9-8 9 8-9 8"/>
+          <rect x="252" y="13" width="140" height="60" rx="10"/>
+          <text x="322" y="49">Old version</text>
+        </g>
+        <g class="version new">
+          <path class="line" d="M105 89h35c48 0 25 48 76 48h24m-9-8 9 8-9 8"/>
+          <rect x="252" y="107" width="140" height="60" rx="10"/>
+          <text x="322" y="143">Update</text>
+        </g>
+      </svg>
+    </div>
+    <ol class="frames">
+      {{ range .replay }}
+      <li data-at="{{ .at }}" data-state="{{ .state }}">
+        <span class="frame-time">{{ .mark }}</span>
+        <h3>{{ .title }}</h3>
+        <p>{{ .text }}</p>
+      </li>
+      {{ end }}
+    </ol>
+    <div class="controls" hidden>
+      <div class="track">
+        <span>Trial time</span>
+        <progress aria-label="Elapsed trial time" value="0"></progress>
+        <span role="timer"><span data-clock>0:00</span> / 1:17</span>
+      </div>
+      <div class="actions">
+        <button type="button" data-play>Play</button>
+        <button type="button" data-back aria-disabled="true">Previous</button>
+        <button type="button" data-next>Next</button>
+        <span>2× speed · 39 seconds</span>
+      </div>
+    </div>
+  </div>
+  <div class="report">
+    <p class="result">{{ .result }}</p>
+    <div>
+      <p>{{ .detail }}</p>
+      <p>This test broke the page during the switch. If a version fails later, Backbar alerts a person to decide what to do.</p>
+      <p class="source">{{ .sources | markdownify }}</p>
+    </div>
+  </div>
+</article>

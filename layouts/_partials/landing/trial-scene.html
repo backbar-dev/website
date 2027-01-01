@@ -5,18 +5,7 @@
   <path d="m24 92 74-38q6-3 12 0l74 38q12 6 0 12l-74 38q-6 3-12 0l-74-38q-12-6 0-12Z" fill="#e6eff9"/>
   <path d="m33 114 24 12m5 2 6 3" stroke="white"/>
   <path d="m169 118 2-1m5-2 2-1" stroke="#5be08a"/>
-  {{ if eq . "rollback" }}
-    <g transform="translate(61 79) matrix(1 .51 -1 .51 0 0)">
-      <rect x="-21" y="-21" width="42" height="42" rx="6" fill="#5be08a"/>
-      <path d="m-10 0 7 7L10-8" stroke-width="4"/>
-    </g>
-    <g transform="translate(143 79) matrix(1 .51 -1 .51 0 0)">
-      <rect x="-21" y="-21" width="42" height="42" rx="6" fill="#ff8979"/>
-      <path d="m-8-8 16 16M8-8-8 8" stroke-width="4"/>
-    </g>
-    <path d="M145 45a43 35 0 0 0-85 5" stroke-width="5"/>
-    <path d="m44 38 15 16 18-15" stroke-width="5"/>
-  {{ else if eq . "hold" }}
+  {{ if eq . "hold" }}
     <path d="M62 65v20m84-20v20" stroke-dasharray="2 5"/>
     <rect x="31" y="14" width="62" height="54" rx="11" fill="#142541"/>
     <rect x="31" y="9" width="62" height="54" rx="11" fill="#f2d14b"/>
