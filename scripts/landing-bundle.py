@@ -17,12 +17,22 @@ if out.exists():
 public=root/'public'
 if not (public/'index.html').is_file():
     raise SystemExit('Build the Block site with make check build first.')
-# Include only files which Hugo wrote. Source, scripts and private data are absent.
-shutil.copytree(root/'deploy/apps/website',out)
-shutil.copytree(public,out/'site')
+# A gitlink is a directory. Include the theme files in the source digests
+# and reject an absent or locally changed checkout before packaging.
+if not (root/'_block/.git').exists():
+    raise SystemExit('Run make block before packaging the site.')
+subprocess.run(['git','diff','--exit-code','--quiet','--ignore-submodules=none','--','_block'],cwd=root,check=True)
 sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 tracked=subprocess.check_output(['git','ls-files','-c','-o','--exclude-standard'],cwd=root,text=True).splitlines()
 source={name:sha(root/name) for name in sorted(set(tracked)) if (root/name).is_file()}
+# Ask the checkout itself. Recursive listing skips inactive submodules.
+theme=subprocess.check_output(['git','ls-files','-z','--','themes/hextra/'],cwd=root/'_block',text=True).split('\0')
+if 'themes/hextra/hugo.toml' not in theme:
+    raise SystemExit('Run make block before packaging the site.')
+source.update({'_block/'+name:sha(root/'_block'/name) for name in theme if name})
+# Include only files which Hugo wrote. Source, scripts and private data are absent.
+shutil.copytree(root/'deploy/apps/website',out)
+shutil.copytree(public,out/'site')
 files={str(p.relative_to(out)):sha(p) for p in sorted(out.rglob('*')) if p.is_file()}
 manifest={
  'format':'backbar.block-landing-build/1',
