@@ -1,4 +1,4 @@
-// Backbar: the live strip, copy buttons and setup guide.
+// Backbar: the live strip, copy buttons, setup guide and recorded update.
 //
 // The live strip reads Monitor's public API from Monitor's own address
 // (data-monitor-origin), without credentials, and writes every value with
@@ -279,7 +279,70 @@
     window.addEventListener('pageshow', render);
   }
 
+  // The trial is a local recording. Only the clock advances, at twice
+  // the speed of the recorded events. Manual steps always pause playback.
+  function startReplay(player) {
+    const frames = Array.from(player.querySelectorAll('[data-at]'));
+    if (frames.length < 2) return;
+    const marks = frames.map(frame => Number(frame.dataset.at));
+    const end = marks[marks.length - 1];
+    const play = player.querySelector('[data-play]');
+    const back = player.querySelector('[data-back]');
+    const next = player.querySelector('[data-next]');
+    const clock = player.querySelector('[data-clock]');
+    const track = player.querySelector('progress');
+    let elapsed = 0, index = -1, timer = null;
+    track.max = end;
+
+    function pause() {
+      clearInterval(timer);
+      timer = null;
+      play.textContent = elapsed === end ? 'Replay' : 'Play';
+    }
+
+    function show(ms) {
+      elapsed = Math.min(ms, end);
+      const step = marks.filter(at => at <= elapsed).length - 1;
+      if (step !== index) {
+        index = step;
+        player.dataset.state = frames[index].dataset.state;
+        frames.forEach((frame, i) => frame.toggleAttribute('data-current', i === index));
+        back.setAttribute('aria-disabled', String(index === 0));
+        next.setAttribute('aria-disabled', String(index === frames.length - 1));
+      }
+      const seconds = Math.round(elapsed / 1000);
+      track.value = Math.min(seconds * 1000, end);
+      clock.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+      if (timer === null || elapsed === end) pause();
+    }
+
+    function move(delta) {
+      const target = marks[index + delta];
+      if (target === undefined) return;
+      pause();
+      show(target);
+    }
+    back.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    play.addEventListener('click', () => {
+      if (timer !== null) return pause();
+      if (elapsed === end) show(0);
+      const start = performance.now(), offset = elapsed;
+      play.textContent = 'Pause';
+      timer = setInterval(() => show(offset + (performance.now() - start) * 2), 100);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pause();
+    });
+    window.addEventListener('pagehide', pause);
+    show(0);
+    player.querySelector('.frames').setAttribute('aria-live', 'polite');
+    player.querySelector('.frames').setAttribute('aria-atomic', 'true');
+    player.querySelector('.controls').hidden = false;
+  }
+
   function start() {
+    document.querySelectorAll('[data-replay]').forEach(startReplay);
     document.querySelectorAll('body.prepare').forEach(startGuide);
     document.querySelectorAll('.bb-strip[data-monitor-origin]').forEach(startStrip);
     document.querySelectorAll('button.bb-copy[data-copy]').forEach(startCopy);

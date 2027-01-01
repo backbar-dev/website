@@ -1,4 +1,5 @@
 {{- $css := resources.Get "css/recovery.css" | resources.ExecuteAsTemplate "css/recovery.css" . | minify | fingerprint -}}
+{{- $js := resources.Get "js/backbar.js" | minify | fingerprint -}}
 <!doctype html>
 <html lang="en-AU">
 <head>
@@ -6,11 +7,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Recovery trials · {{ .Site.Title }}</title>
+  <title>{{ .Title }} · {{ .Site.Title }}</title>
   <meta name="description" content="{{ .Params.intro }}">
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="icon" href="{{ (resources.Get "images/waveform/icon.svg" | fingerprint).RelPermalink }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 </head>
 <body>
   <header>
@@ -22,14 +24,16 @@
       <a href="https://southbay.backbar.run/">Try the demo{{ partial "prepare-icon" "arrow" }}</a>
     </nav>
     <div class="intro">
-      <p>Recovery trials</p>
       <h1>{{ .Title }}</h1>
       <p>{{ .Params.intro }}</p>
     </div>
   </header>
   <main>
     {{ range .Params.trials }}
-      <article>
+      {{ if .replay }}
+      {{ partial "landing/replay.html" . }}
+    {{ else }}
+    <article>
         {{ partial "landing/trial-scene.html" .scene }}
         <p class="result">{{ .result }}</p>
         <div class="report">
@@ -41,6 +45,7 @@
           </div>
         </div>
       </article>
+    {{ end }}
     {{ end }}
   </main>
   <footer>

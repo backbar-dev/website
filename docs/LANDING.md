@@ -18,6 +18,12 @@ and `draft-assets/`. Its layouts, modules and scripts are retained, but the
 production configuration does not publish its pages or unused assets. The
 landing has its own home layout, partial, stylesheet and API adapter.
 
+The recovery page replays case B of the 30 December trial from recorded
+event offsets. The clock shows trial time at double speed. It starts only
+on request and stops on a manual step or when the page is hidden. Without
+scripts, the full sequence appears in order. No visit triggers a deployment,
+a failed request or a write.
+
 ## Build and delivery
 
 Run these commands in a clean source checkout with the Hugo version in
@@ -59,7 +65,7 @@ The p95 measurement belongs to the collector's recorded window, not an
 instantaneous request; its source, timestamp and window are available on the
 value's title. Missing or invalid values read “Not yet measured”.
 
-The separate Recovery trials link opens a static account of three tests.
+The “Replay a failed update” link opens the three recovery trials.
 Each has a date, a source and the limits of the result. It remains available
 when Monitor cannot supply live readings and when scripts are off.
 
