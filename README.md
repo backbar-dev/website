@@ -16,7 +16,7 @@ records the engineering loop, difficulties and proposed reusable fixes.
 | `make check` | Builds, validates access/leaks and runs landing regressions. CI also scans secrets. |
 | `make build` | Writes the static site to `public/`. |
 | `make access` | Regenerates settings from `site.yaml`. |
-| `python3 scripts/landing-bundle.py /new/destination` | Packages a checked build for a reviewed server candidate. |
+| `python3 scripts/landing-bundle.py /new/destination` | Exports only `site/` and `BUILD.json` for server review. |
 
 The [server preparation guide](content/start/infrastructure/) lists what you need for setup. Open `/start/infrastructure/` in the site preview to try the checklist.
 

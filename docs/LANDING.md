@@ -20,37 +20,31 @@ landing has its own home layout, partial, stylesheet and API adapter.
 
 ## Build and delivery
 
-Use the Hugo version in `.hugo-version`, Python 3 with PyYAML and
-Node.js 18 or newer. The JavaScript tests use Node's built-in test runner;
-there are no npm packages. Run:
+Run these commands in a clean source checkout with the Hugo version in
+`.hugo-version`, Python 3 with PyYAML and Node.js 18 or newer.
 
 ```sh
 make check build
-python3 scripts/landing-bundle.py /path/to/new-candidate/apps/website
+python3 scripts/landing-bundle.py /path/to/new-candidate
 ```
 
-The destination must not exist. The bundle contains the generated site,
-a Caddy configuration, the pinned runtime's Compose definition, its public
-route and `BUILD.json`. The manifest records source and output SHA-256 hashes,
-the source base, asset sources, Hugo version and complete runtime image pin.
-It describes a local candidate, not a signed release attestation.
+Choose a new directory outside the checkout. The exporter writes two items.
 
-The server owner replaces `apps/holding` with this bundle, includes its
-Compose file, runs the canonical route renderer and checks the server
-candidate before signing it. The app uses the unused app user `10000:10000` (Machine’s existing-image allocation
-range 10000–59999), a
-read-only filesystem, dropped capabilities, no host ports and its own
-rendered proxy network. It has no secrets or persistent data.
+- `site/` contains the public files produced by Hugo.
+- `BUILD.json` lists the source and exported file hashes, Hugo version and
+  asset sources. `source_base` is the checkout's HEAD. Only a clean checkout
+  gets a `source_commit`. Staged, unstaged and untracked changes mark the
+  candidate as local. Rebuild from the reviewed commit before signing.
 
-This interim delivery uses the same published, digest-pinned Caddy runtime
-as Machine. It does not publish a new app image. A website source merge does
-**not** deploy new content: each update needs a fresh Block build and reviewed,
-signed server candidate. An automatic source-to-server delivery contract is
-still follow-up work; see `LANDING-TRIAL.md`.
+The server owner can replace **only** `apps/website/site/` and
+`apps/website/BUILD.json` in a server candidate. Keep the surrounding
+directory, runtime and routes. The same server also serves South Bay and
+the Journal. The older single-site files in `deploy/apps/website/` would
+remove those routes.
 
-`make snippet` remains the ordinary Block static-site registration helper.
-For this interim container, use `deploy/apps/website/website.caddy` instead;
-its upstream is the app container, not an orchestrator build directory.
+Check all three sites and review and sign the server candidate before
+deployment. The manifest describes a local build. Merging website source
+does not publish it.
 
 ## Live evidence
 
