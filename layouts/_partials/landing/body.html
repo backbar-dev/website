@@ -18,7 +18,7 @@
     <h1 class="wf-hero-title">Normal software for people.</h1>
     <p class="wf-hero-intro">Backbar runs small apps on a small server that you own, and the server looks after itself.</p>
     <div class="wf-hero-actions">
-      <a href="https://github.com/backbar-dev" class="wf-primary-action">Source on GitHub</a>
+      <a href="https://southbay.backbar.run/" class="wf-primary-action" aria-describedby="south-bay">Try the demo{{ partial "prepare-icon" "arrow" }}</a>
       <a href="https://monitor.backbar.run/" class="wf-secondary-action">See the live server</a>
     </div>
   </div>
@@ -65,6 +65,41 @@
 </div>
 </header>
 <main id="content" tabindex="-1">
+  <div class="wf-demo">
+    <div class="wf-demo-copy">
+      <div class="wf-demo-eyebrow">
+        <svg width="78" height="20" viewBox="0 0 78 20" aria-hidden="true" focusable="false">
+          <path d="M1 1h20v18H1z" fill="#fff" stroke="#193852" stroke-width="1.2"/>
+          <path fill="#143858" d="M6 5h10v10H6z"/>
+          <path fill="#c43a20" d="M28 .5h22L42 10l8 9.5H28z"/>
+          <path fill="#fff" d="M56 1h21v18H56z"/>
+          <path fill="#103656" d="M56 .5h21v4H56zm0 15h21v4H56z"/>
+          <path fill="#c43a20" d="M56 8h21v4H56z"/>
+        </svg>
+        Live demonstration
+      </div>
+      <h2 id="south-bay" class="wf-demo-title">South Bay Sailing Club</h2>
+      <p class="wf-demo-intro">South Bay is a fictional club. Choose a dinghy in Register, then plan a sail with it in Bookings.</p>
+      <p class="wf-demo-notice"><a href="https://southbay.backbar.run/">Explore South <span class="wf-tail">Bay<svg class="wf-arrow" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5l9-9m-8 0h8v8"/></svg></span></a></p>
+    </div>
+    {{ $sail := resources.Get "images/waveform/under-sail.webp" | fingerprint }}
+    <img class="wf-demo-sail" src="{{ $sail.RelPermalink }}" width="1320" height="563" loading="lazy" alt="A red-sailed dinghy rounds Brannock Point.">
+    <nav class="wf-demo-tasks" aria-labelledby="south-bay">
+      <a href="https://register.demo.backbar.run/assets?q=two-person" rel="noreferrer">
+        <span>Register</span>Find a dinghy
+      </a>
+      <a href="https://bookings.demo.backbar.run/bookings" rel="noreferrer">
+        <span>Bookings</span>Plan a sail
+      </a>
+      <a href="https://southbay.backbar.run/handbook/booking-club-boats/">
+        <span>Front desk</span>Check your gear
+      </a>
+      <a href="https://requests.demo.backbar.run/requests" rel="noreferrer">
+        <span>Requests</span>Ask the club
+      </a>
+    </nav>
+    <p class="wf-demo-note">Everyone can see what you enter. Use fictional details only. The demo resets every 12 hours.</p>
+  </div>
   <div class="wf-guides" id="guides">
     <div class="wf-section-heading">
       <h2 class="wf-section-title">One person can do all four jobs, or four people can share them.</h2>
@@ -112,41 +147,6 @@
         <p class="wf-principle-copy">Every app teaches Backbar something, and the next app starts with the lesson.</p>
       </div>
     </div>
-  </div>
-  <div class="wf-demo">
-    <div class="wf-demo-copy">
-      <div class="wf-demo-eyebrow">
-        <svg width="78" height="20" viewBox="0 0 78 20" aria-hidden="true" focusable="false">
-          <path d="M1 1h20v18H1z" fill="#fff" stroke="#193852" stroke-width="1.2"/>
-          <path fill="#143858" d="M6 5h10v10H6z"/>
-          <path fill="#c43a20" d="M28 .5h22L42 10l8 9.5H28z"/>
-          <path fill="#fff" d="M56 1h21v18H56z"/>
-          <path fill="#103656" d="M56 .5h21v4H56zm0 15h21v4H56z"/>
-          <path fill="#c43a20" d="M56 8h21v4H56z"/>
-        </svg>
-        Live demonstration
-      </div>
-      <h2 id="south-bay" class="wf-demo-title">South Bay Sailing Club</h2>
-      <p class="wf-demo-intro">South Bay is a fictional club. Choose a dinghy in Register, then plan a sail with it in Bookings.</p>
-      <p class="wf-demo-notice"><a href="https://southbay.backbar.run/">Explore South <span class="wf-tail">Bay<svg class="wf-arrow" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5l9-9m-8 0h8v8"/></svg></span></a></p>
-    </div>
-    {{ $sail := resources.Get "images/waveform/under-sail.webp" | fingerprint }}
-    <img class="wf-demo-sail" src="{{ $sail.RelPermalink }}" width="1320" height="563" loading="lazy" alt="A red-sailed dinghy rounds Brannock Point.">
-    <nav class="wf-demo-tasks" aria-labelledby="south-bay">
-      <a href="https://register.demo.backbar.run/assets?q=two-person" rel="noreferrer">
-        <span>Register</span>Find a dinghy
-      </a>
-      <a href="https://bookings.demo.backbar.run/bookings" rel="noreferrer">
-        <span>Bookings</span>Plan a sail
-      </a>
-      <a href="https://southbay.backbar.run/handbook/booking-club-boats/">
-        <span>Front desk</span>Check your gear
-      </a>
-      <a href="https://requests.demo.backbar.run/requests" rel="noreferrer">
-        <span>Requests</span>Ask the club
-      </a>
-    </nav>
-    <p class="wf-demo-note">Everyone can see what you enter. Use fictional details only. The demo resets every 12 hours.</p>
   </div>
 <div class="wf-evidence">
   <div class="wf-evidence-inner">
