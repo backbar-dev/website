@@ -22,17 +22,18 @@ h1{max-width:20ch;font-size:clamp(2.15rem,5vw,4.25rem)}
 article{display:grid;grid-template-columns:1fr 1.8fr;gap:1.25rem 5%;align-items:center;padding-block:clamp(2rem,4vw,3.5rem)}
 article+article,footer{border-top:1px solid #b2c1d0}
 .scene{display:block;width:100%;max-width:13rem;height:auto}
-.result{font-size:clamp(1.45rem,3vw,2.4rem);color:#143858}
+.result{white-space:pre-line;font-size:clamp(1.45rem,3vw,2.4rem);color:#143858}
 .report{grid-column:1/-1;max-width:57ch;display:grid;gap:.8rem;color:#34455d}
 h2{font-size:clamp(1.4rem,2.25vw,1.8rem);letter-spacing:-.02em;color:#0b1220}
 .source{font-size:1rem}
 .source span{color:#4b5b71}
 @media(min-width:56rem){
   .intro{grid-template-columns:1.6fr 1fr}
-  article{grid-template-columns:1fr 1.4fr 3fr}
+  article{grid-template-columns:1fr 1.7fr 3fr}
   .report{grid-column:auto}
 }
 @media(max-width:23rem){
+  article{grid-template-columns:1fr 2fr}
   nav{gap:.3rem}
   .brand{font-size:1.32rem}
   .brand svg{width:32px}

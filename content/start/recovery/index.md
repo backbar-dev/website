@@ -11,7 +11,9 @@ trials:
     sources: "[Rollback trial, case B](https://github.com/backbar-dev/machine/actions/runs/52692017586). Case B finished before the wider run was cancelled."
   - title: One app asked for more access
     scene: hold
-    result: 1 update held · 1 update installed
+    result: |-
+      1 update held
+      1 update installed
     detail: Two apps had updates in the same push. One asked for access the administrator hadn’t granted. Backbar left that app running unchanged, installed the other update and sent one alert.
     date: "31 December 2026"
     sources: "[Two-app trial](https://github.com/backbar-dev/machine/actions/runs/52874866621) · [What changed in Machine](https://github.com/backbar-dev/machine/pull/319). This test used the fix released after RC3."
