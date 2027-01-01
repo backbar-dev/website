@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { summary, drill, display } = require('../assets/js/landing.js');
+const { summary, display } = require('../assets/js/landing.js');
 const now = Date.parse('2026-12-10T12:00:00Z');
 const envelope = data => ({schema:'backbar.monitor.api/1',served_at:'2026-12-10T12:00:00Z',snapshot:{freshness:{state:'fresh',generated_at:'2026-12-10T11:59:40Z',stale_after_seconds:90}},data:{schema:'backbar.monitor.run/1',kind:'live measurement',...data}});
 const metric = (value,unit) => ({status:'measured',value,unit});
@@ -17,59 +17,27 @@ test('stale, future and wrong-schema snapshots are refused',()=>{
  }
  assert.equal(summary(envelope({}),now+100000),null);
 });
-test('last drill is the latest dated recovery attempt, including a failure',()=>{
- const records=[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-07T12:00:00Z'},{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'fail',observed_at:'2026-12-09T12:00:00Z'}];
- assert.equal(drill(envelope({records}),now),'1 day');
- assert.equal(drill(envelope({records:[]}),now),'Not yet measured');
- records[1].observed_at='2027-01-01';assert.equal(drill(envelope({records}),now),'3 days');
-});
-
 test('malformed summaries fall back while genuine missing measurements remain explicit',()=>{
  for (const data of [null, [], 'measured', 2, {}, {schema:'other',kind:'live measurement'}, {schema:'backbar.monitor.run/1',kind:'other'}]) {
   const answer=envelope({});answer.data=data;
   assert.equal(summary(answer,now),null);
-  assert.equal(display(answer,null,now),null);
+  assert.equal(display(answer,now),null);
  }
  assert.deepEqual(summary(envelope({}),now),{apps:'Not yet measured',memory:'Not yet measured',latency:'Not yet measured'});
 });
-test('a newer refused snapshot can leave data inside the freshness window',()=>{
+test('a refused snapshot cannot display a number inside its freshness window',()=>{
  const s=envelope({apps_running:metric(2,'apps')});
- const r=envelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
- assert.equal(display(s,r,now).values.drill,'1 day');
- r.snapshot.problem='latest snapshot refused';
- assert.equal(display(s,r,now).values.drill,'Not yet measured');
- assert.equal(display(s,r,now).values.apps,'2');
- s.snapshot.problem=r.snapshot.problem;
- assert.equal(display(s,null,now),null);
+ assert.equal(display(s,now).values.apps,'2');
+ assert.equal(display(s,now).expiresAt,now+70000);
+ s.snapshot.problem='latest snapshot refused';
+ assert.equal(display(s,now),null);
 });
-test('split snapshots expire at the earlier displayed evidence deadline',()=>{
- const record={schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'};
- for (const [summaryAge,recordsAge] of [[10,80],[80,10]]) {
-  const s=envelope({apps_running:metric(2,'apps')}),r=envelope({records:[record]});
-  s.snapshot.freshness.generated_at=new Date(now-summaryAge*1000).toISOString();
-  r.snapshot.freshness.generated_at=new Date(now-recordsAge*1000).toISOString();
-  const state=display(s,r,now);
-  assert.equal(state.values.drill,'1 day');
-  assert.equal(state.expiresAt,now+10000);
- }
-});
-test('missing or stale drill evidence cannot shorten a valid summary or become a value',()=>{
- const s=envelope({});
- for (const r of [null,envelope({records:[]})]) {
-  assert.equal(display(s,r,now).values.drill,'Not yet measured');
-  assert.equal(display(s,r,now).expiresAt,now+70000);
- }
- const r=envelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
- r.snapshot.freshness.generated_at=new Date(now-100000).toISOString();
- assert.equal(display(s,r,now).values.drill,'Not yet measured');
- assert.equal(display(s,r,now).expiresAt,now+70000);
-});
-test('browser adapter hides split-snapshot evidence at its deadline before a failed refresh',async()=>{
+test('the landing page requests only the summary and hides it at expiry before a failed refresh',async()=>{
  const vm=require('node:vm'),fs=require('node:fs');
- const s=envelope({apps_running:metric(2,'apps')}),r=envelope({records:[{schema:'backbar.evidence/1',topic:'drill',category:'recovery',outcome:'pass',observed_at:'2026-12-09T12:00:00Z'}]});
- s.snapshot.freshness.generated_at=new Date(now-10000).toISOString();
- r.snapshot.freshness.generated_at=new Date(now-80000).toISOString();
- const fields={};for(const name of ['latency','memory','apps','drill'])fields[name]={textContent:'',toggleAttribute(){}};
+ const s=envelope({apps_running:metric(2,'apps')});
+ s.snapshot.freshness.generated_at=new Date(now-80000).toISOString();
+ const urls=[];
+ const fields={};for(const name of ['latency','memory','apps'])fields[name]={textContent:'',toggleAttribute(){}};
  const panel={hidden:true,querySelector:selector=>fields[selector.match(/"([a-z]+)"/)[1]]},fallback={hidden:false};
  let clock=now,next=0,fail=false;const timers=new Map(),events={};
  const document={hidden:false,getElementById:id=>id==='live-panel'?panel:fallback,addEventListener:(name,fn)=>events[name]=fn};
@@ -78,10 +46,11 @@ test('browser adapter hides split-snapshot evidence at its deadline before a fai
   document,Date:Clock,AbortController,
   setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next;},clearTimeout:id=>timers.delete(id),
   setInterval:()=>0,clearInterval(){},
-  fetch:async url=>{if(fail)throw new Error('unavailable');return {ok:true,json:async()=>url.endsWith('/summary')?s:r};}
+  fetch:async url=>{urls.push(url);if(fail)throw new Error('unavailable');return {ok:true,json:async()=>s};}
  });
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(panel.hidden,false);assert.equal(fields.drill.textContent,'1 day');
+ assert.deepEqual(urls,['https://monitor.backbar.run/api/monitor/v1/summary']);
+ assert.equal(panel.hidden,false);assert.equal(fields.apps.textContent,'2');
  const expiry=[...timers.values()];assert.equal(expiry.length,1);assert.equal(expiry[0].ms,10000);
  // Simulate a throttled background timer: returning to the tab must hide the
  // expired evidence synchronously, before its next network request completes.

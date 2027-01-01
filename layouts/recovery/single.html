@@ -1,0 +1,53 @@
+{{- $css := resources.Get "css/recovery.css" | resources.ExecuteAsTemplate "css/recovery.css" . | minify | fingerprint -}}
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Recovery trials · {{ .Site.Title }}</title>
+  <meta name="description" content="{{ .Params.intro }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="icon" href="{{ (resources.Get "images/waveform/icon.svg" | fingerprint).RelPermalink }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+</head>
+<body>
+  <header>
+    <nav aria-label="Main">
+      <a class="brand" href="/" aria-label="Backbar home">
+        <svg width="43" height="27" viewBox="0 0 132 80" aria-hidden="true"><path d="M4 66 H26 L33 30 C35 20 41 16 53 15 L99 10 L105 57 C106 63 109 66 116 66 H128" fill="none" stroke="#F2D14B" stroke-width="9"/></svg>
+        backbar
+      </a>
+      <a href="https://southbay.backbar.run/">Try the demo{{ partial "prepare-icon" "arrow" }}</a>
+    </nav>
+    <div class="intro">
+      <p>Recovery trials</p>
+      <h1>{{ .Title }}</h1>
+      <p>{{ .Params.intro }}</p>
+    </div>
+  </header>
+  <main>
+    {{ range .Params.trials }}
+      <article>
+        {{ partial "landing/trial-scene.html" .scene }}
+        <p class="result">{{ .result }}</p>
+        <div class="report">
+          <h2>{{ .title }}</h2>
+          <p>{{ .detail }}</p>
+          <div class="source">
+            <span>{{ .date }}</span>
+            <p>{{ .sources | markdownify }}</p>
+          </div>
+        </div>
+      </article>
+    {{ end }}
+  </main>
+  <footer>
+    <nav aria-label="Continue">
+      <a href="/">{{ partial "prepare-icon" "left" }}Backbar home</a>
+      <a href="https://monitor.backbar.run/">See the live server{{ partial "prepare-icon" "arrow" }}</a>
+    </nav>
+  </footer>
+</body>
+</html>
