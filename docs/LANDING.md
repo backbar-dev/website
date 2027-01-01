@@ -54,8 +54,7 @@ its upstream is the app container, not an orchestrator build directory.
 
 ## Live evidence
 
-`assets/js/landing.js` reads only Monitor's public `summary` and `records`
-JSON routes. All other browser assets are same-origin. The server candidate
+`assets/js/landing.js` reads only Monitor's public `summary` JSON route. All other browser assets are same-origin. The server candidate
 sets Monitor's existing `SITE_ORIGIN=https://backbar.run`; no Monitor code
 change or wildcard CORS is required. This allows that origin on the public
 API only and never allows credentials.
@@ -64,17 +63,18 @@ The page accepts only fresh API snapshots. It displays measured p95 in ms,
 available memory in MiB and declared apps running, never the container count.
 The p95 measurement belongs to the collector's recorded window, not an
 instantaneous request; its source, timestamp and window are available on the
-value's title. Last restore drill means the latest recorded recovery attempt,
-including a failed attempt; it is not a claim that a restore succeeded.
-Missing or invalid values read “Not yet measured”.
+value's title. Missing or invalid values read “Not yet measured”.
+
+The separate Recovery trials link opens a static account of three tests.
+Each has a date, a source and the limits of the result. It remains available
+when Monitor cannot supply live readings and when scripts are off.
 
 A refused, unavailable, stale or malformed summary shows “See the live figures
 in Monitor”. That same link works before JavaScript loads and when it is
 disabled. No cached, fabricated or placeholder numbers are shipped. Refreshes
 stop while the page is hidden, and displayed snapshots expire at their
-earliest displayed evidence deadline, including when summary and records
-come from different collector snapshots. The panel reserves its space through loading, missing
-values and errors; phone labels and values have room for two lines.
+freshness deadline. The panel reserves space through loading, missing
+values and errors. Phone labels and values have room for two lines.
 
 The container sends one strict CSP allowing only same-origin assets and the
 exact Monitor connection origin. Fingerprinted assets receive immutable

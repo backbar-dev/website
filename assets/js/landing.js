@@ -32,31 +32,14 @@
       apps: measurement(d.apps_running, 'apps', true) ? String(d.apps_running.value) : MISSING
     };
   }
-  function drill(answer, now) {
-    if (!fresh(answer, now) || !answer.data || !Array.isArray(answer.data.records)) return MISSING;
-    // Last recovery drill means the last recorded attempt, not a claim it passed.
-    const served = Date.parse(answer.served_at);
-    const dates = answer.data.records.filter(r => r && r.schema === 'backbar.evidence/1' &&
-      r.topic === 'drill' && r.category === 'recovery' && ['pass', 'fail'].includes(r.outcome))
-      .map(r => Date.parse(r.observed_at)).filter(d => Number.isFinite(d) && d <= served);
-    if (!dates.length) return MISSING;
-    const days = Math.floor((served - Math.max(...dates)) / 86400000);
-    return days + (days === 1 ? ' day' : ' days');
-  }
-  function display(summaryAnswer, recordsAnswer, now) {
-    const values = summary(summaryAnswer, now);
+  function display(answer, now) {
+    const values = summary(answer, now);
     if (!values) return null;
-    values.drill = drill(recordsAnswer, now);
-    const deadline = answer => Date.parse(answer.snapshot.freshness.generated_at) +
-      answer.snapshot.freshness.stale_after_seconds * 1000;
-    let expiresAt = deadline(summaryAnswer);
-    // Requests can straddle a collector snapshot rollover. Every displayed
-    // measurement must expire with its own evidence, even if refreshes fail.
-    if (values.drill !== MISSING) expiresAt = Math.min(expiresAt, deadline(recordsAnswer));
-    return { values, expiresAt };
+    const f = answer.snapshot.freshness;
+    return { values, expiresAt: Date.parse(f.generated_at) + f.stale_after_seconds * 1000 };
   }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { fresh, summary, drill, display };
+    module.exports = { fresh, summary, display };
     return;
   }
   const panel = document.getElementById('live-panel');
@@ -64,11 +47,11 @@
   if (!panel || !fallback) return;
   let timer, expiry, validUntil = 0, running = false;
   function hide() { panel.hidden = true; fallback.hidden = false; }
-  async function read(path) {
+  async function readSummary() {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), LIMIT);
     try {
-      const response = await fetch(ORIGIN + '/api/monitor/v1/' + path, {
+      const response = await fetch(ORIGIN + '/api/monitor/v1/summary', {
         mode: 'cors', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
         cache: 'no-store', signal: controller.signal, headers: { Accept: 'application/json' }
       });
@@ -80,8 +63,8 @@
     if (document.hidden || running) return;
     running = true;
     try {
-      const [s, r] = await Promise.all([read('summary'), read('records').catch(() => null)]);
-      const state = display(s, r, Date.now());
+      const s = await readSummary();
+      const state = display(s, Date.now());
       if (!state) { hide(); return; }
       const values = state.values;
       for (const [name, value] of Object.entries(values)) {
